@@ -31,8 +31,29 @@ header .cur{display:flex;gap:4px;flex-wrap:wrap}
 header .cur a{color:#fff;text-decoration:none;font-weight:600;min-height:44px;display:flex;align-items:center;padding:6px 16px;border-radius:999px;margin:6px 0}
 header .cur a[aria-current]{background:#fff;color:var(--claret)}
 header .cur a:not([aria-current]):hover{background:rgba(255,255,255,.15)}
-nav{background:var(--ink);color:var(--bg)}
-nav:empty{display:none}
+#menuBtn{display:none;color:#fff;border-color:#fff;margin:6px 0;padding:6px 14px}
+.shell{display:grid;grid-template-columns:270px minmax(0,1fr);align-items:start}
+#side{position:sticky;top:var(--hh,60px);height:calc(100vh - var(--hh,60px));overflow-y:auto;background:var(--card);border-right:1px solid var(--line);padding:8px 0 48px;overscroll-behavior:contain}
+#side h5{margin:18px 16px 4px;font-size:13px;color:var(--claret);font-weight:600;display:flex;justify-content:space-between;gap:8px;line-height:1.35}
+#side h5 small{color:var(--mute);font-weight:400;flex:none}
+#side a{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:6px 16px 6px 24px;color:var(--ink);text-decoration:none;font-size:15px;line-height:1.3}
+#side a small{color:var(--mute);font-size:13px;flex:none}
+#side a:hover{background:var(--bg)}
+#side a[aria-current]{background:var(--teal);color:#fff;font-weight:600}
+#side a[aria-current] small{color:#fff}
+main{min-width:0}
+.pn{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;max-width:1240px;margin:0 auto;padding:16px max(5vw,16px) 0}
+.pn+.view .band,.view+.pn{padding-top:16px}
+.pn a{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:8px;background:var(--teal);color:#fff;text-decoration:none;font-weight:600;max-width:48%}
+.pn a.nx{margin-left:auto}
+.pn a span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pnBot{padding-bottom:24px}
+@media(max-width:900px){
+  .shell{grid-template-columns:minmax(0,1fr)}
+  #side{display:none;position:fixed;left:0;top:var(--hh,60px);bottom:0;height:auto;width:min(86vw,330px);z-index:6;box-shadow:0 0 0 100vmax rgba(0,0,0,.35)}
+  body.menu #side{display:block}
+  #menuBtn{display:flex}
+}
 .ibg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
 @media(max-width:820px){.ibg{grid-template-columns:minmax(0,1fr)}}
 .ibg .spec ul{margin:.4em 0;padding-left:1.2em}
@@ -49,7 +70,7 @@ button:disabled{opacity:.4;cursor:default}
 .bar{display:flex;height:40px;border-radius:6px;overflow:hidden;font-weight:600;font-size:14px}
 .bar div{display:flex;align-items:center;padding:0 12px;color:#fff;white-space:nowrap}
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:clamp(20px,4vw,48px);align-items:start}
-@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1200px){.hero{grid-template-columns:minmax(0,1fr)}}
 .tracer{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
 .tr-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px}
 select{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border-radius:8px;border:2px solid var(--ink);background:var(--card);color:var(--ink)}
@@ -117,9 +138,12 @@ pre,.scroll{overflow-x:auto}.scroll a{flex:none}code{overflow-wrap:anywhere}
 </head>
 <body>
 <div class="top">
-<header><div class="in"><span class="brand">國際課程 CS 教室</span><div class="cur" id="cur" role="tablist" aria-label="選擇學制"></div></div></header>
-<nav><div class="scroll" id="nav"></div></nav>
+<header id="hdr"><div class="in"><button id="menuBtn" aria-controls="side" aria-expanded="false">目錄</button><span class="brand">國際課程 CS 教室</span><div class="cur" id="cur" aria-label="選擇學制"></div></div></header>
 </div>
+<div class="shell">
+<aside id="side" aria-label="目錄"></aside>
+<main>
+<div class="pn" id="pnTop"></div>
 
 <section class="view" id="v-ib"><div class="band"><div class="wrap">
   <span class="foot">IB Diploma Programme · 新大綱 2025 年開始上課、2027 年首次考試</span>
@@ -132,11 +156,21 @@ pre,.scroll{overflow-x:auto}.scroll a{flex:none}code{overflow-wrap:anywhere}
     <span class="foot">HL</span>
     <div class="bar"><div style="width:40%;background:var(--teal)">Paper 1 · 40%</div><div style="width:40%;background:var(--claret)">Paper 2 · 40%</div><div style="width:20%;background:var(--ink);color:var(--bg)">IA · 20%</div></div>
   </div>
-  <div class="ibg" style="margin-top:28px">
+  <p class="foot" style="margin-top:16px">配分依 IBO Computer Science Subject Guide（2027 年首考版），請以官方文件為準。</p>
+</div></div></section>
+
+<section class="view" id="v-ib-syl"><div class="band"><div class="wrap">
+  <h1>課程大綱</h1>
+  <p class="lead">新大綱分成兩個 Theme。OOP 在 Theme B 的 B3，SL 和 HL 都要學。</p>
+  <div class="ibg">
     <div class="spec"><h3 style="margin-top:0">Theme A · 電腦科學概念</h3><p>主要考 Paper 1，包含 case study。</p><ul><li>A1 電腦基礎</li><li>A2 網路</li><li>A3 資料庫</li><li>A4 機器學習</li></ul></div>
     <div class="spec"><h3 style="margin-top:0">Theme B · 計算思維與程式設計</h3><p>主要考 Paper 2，OOP 就在這裡。</p><ul><li>B1 計算思維</li><li>B2 程式設計</li><li><b>B3 物件導向程式設計</b><br>SL：類別、物件、封裝、constructor、static、UML 類別圖<br>HL 加考：繼承、多型、抽象類別、介面、組合與聚合</li><li>B4 抽象資料型態（只有 HL）：linked list、stack、queue、BST</li></ul></div>
   </div>
-  <h3>和 AP CSA 的差別</h3>
+  <p class="foot" style="margin-top:16px">範圍依 IBO Computer Science Subject Guide（2027 年首考版），請以官方文件為準。</p>
+</div></div></section>
+
+<section class="view" id="v-ib-vs"><div class="band"><div class="wrap">
+  <h1>和 AP CSA 比較</h1>
   <p>IB HL 的 OOP 範圍比 AP CSA 大：AP 新版不考繼承和多型，IB HL 要考，還要會實作資料結構。AP CSA 只能用 Java，IB 可以選 Python。IB 還有 IA，要自己做一個完整的程式專案。</p>
   <p class="foot">配分與範圍依 IBO Computer Science Subject Guide（2027 年首考版），請以官方文件為準。</p>
 </div></div></section>
@@ -176,13 +210,7 @@ pre,.scroll{overflow-x:auto}.scroll a{flex:none}code{overflow-wrap:anywhere}
   </div></div>
 </section>
 
-<section class="view" id="v-unit"><div class="band"><div class="wrap" id="unitBody"></div></div></section>
-
-<section class="view" id="v-frq"><div class="band"><div class="wrap">
-  <h1>FRQ 練習</h1>
-  <p class="lead">先自己在框框裡寫，寫完再打開評分表逐項勾選。考試時是用電腦打字，但沒有編譯器可以幫你抓錯，所以要練到不靠編譯器也寫得對。</p>
-  <div id="frqBody"></div>
-</div></div></section>
+<section class="view" id="v-page"><div class="band"><div class="wrap" id="page"></div></div></section>
 
 <section class="view" id="v-words"><div class="band"><div class="wrap">
   <h1>中英術語對照</h1>
@@ -191,7 +219,10 @@ pre,.scroll{overflow-x:auto}.scroll a{flex:none}code{overflow-wrap:anywhere}
   <div class="scroll" style="margin-top:14px"><table class="stack" id="wt"><thead><tr><th>English</th><th>中文</th><th>一句話說明</th></tr></thead><tbody></tbody></table></div>
 </div></div></section>
 
+<div class="pn" id="pnBot"></div>
 <div class="band foot"><div class="wrap">題目與 FRQ 都是原創練習題，不是歷屆考題。考試規格參考 College Board AP CSA Course and Exam Description（2025 年版）。 <button id="resetAll" style="margin-left:8px">清除所有作答紀錄</button></div></div>
+</main>
+</div>
 
 <script>
 {
@@ -437,28 +468,29 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const stat=u=>{const ids=u.qs.map((q,i)=>u.id+'-'+i),done=ids.filter(i=>i in S.ans),ok=done.filter(i=>S.ans[i]===u.qs[+i.split('-').pop()].a);return{n:ids.length,d:done.length,ok:ok.length}};
 
 /* ---------- nav & home ---------- */
-function drawNav(view){
-  if(!view){$('nav').innerHTML='';return}
-  const items=[['ap','總覽'],...U.map((u,i)=>[u.id,'Unit '+(i+1),stat(u)]),['ap-frq','FRQ 練習'],['ap-words','單字表']];
-  $('nav').innerHTML=items.map(([h,l,s])=>`<a href="#${h}"${h===view?' aria-current="page"':''}>${l}${s?`<small>${s.ok}/${s.n}</small>`:''}</a>`).join('');
+let navG=[],navH='';
+function drawSide(){
+  $('side').innerHTML=navG.map(g=>{const s=g.u&&stat(g.u);return`<h5><span>${g.g}</span>${s?`<small>${s.ok}/${s.n}</small>`:''}</h5>`+g.items.map(p=>`<a href="#${p.h}"${p.h===navH?' aria-current="page"':''}><span>${p.t}</span></a>`).join('')}).join('');
+  $('side').querySelector('[aria-current]')?.scrollIntoView({block:'nearest'});
 }
 function drawHome(){
   $('unitCards').innerHTML=U.map((u,i)=>{const s=stat(u);return`<a class="unit" href="#${u.id}"><span class="w">Unit ${i+1} · 考試佔比 ${u.w}</span><b>${u.t}</b>${u.zh}<div class="prog"><i style="width:${s.n?s.ok/s.n*100:0}%"></i></div><span class="pt">答對 ${s.ok} / ${s.n} 題${s.d>s.ok?`，答錯 ${s.d-s.ok} 題`:''}</span></a>`}).join('');
 }
 
 /* ---------- unit view ---------- */
-function drawUnit(ui){
+function drawLesson(ui,j){
+  const u=U[ui],l=u.lessons[j];
+  $('page').innerHTML=`<span class="foot">Unit ${ui+1} · ${u.t}（${u.zh}）${j===0?` · 考試佔比 ${u.w}`:''}</span><h1>${l.h}</h1><p>${l.p}</p><pre>${hl(l.code)}</pre>`;
+}
+function drawQuiz(ui){
   const u=U[ui],s=stat(u);
-  const half=Math.ceil(u.lessons.length/2);
-  const col=ls=>ls.map(l=>`<h3>${l.h}</h3><p>${l.p}</p><pre>${hl(l.code)}</pre>`).join('');
-  $('unitBody').innerHTML=`<div class="uh"><div><span class="foot">Unit ${ui+1} · 考試佔比 ${u.w}</span><h1>${u.t}</h1><p class="lead">${u.zh}</p></div><div><div class="score" id="uscore">${s.ok}/${s.n}</div><span class="foot">本單元答對題數</span></div></div>
-  <div class="lesson"><div>${col(u.lessons.slice(0,half))}</div><div>${col(u.lessons.slice(half))}</div></div>
+  $('page').innerHTML=`<div class="uh"><div><span class="foot">Unit ${ui+1} · ${u.t}</span><h1>陷阱與練習題</h1></div><div><div class="score" id="uscore">${s.ok}/${s.n}</div><span class="foot">本單元答對題數</span></div></div>
   <div class="trap"><h3>台灣學生常見陷阱</h3><ul>${u.trap.map(t=>`<li>${t}</li>`).join('')}</ul></div>
-  <h2>練習題</h2><p>選了就會顯示詳解。答錯的題目請先回去讀講解，再按最下面的按鈕重做。</p>
+  <p>選了就會顯示詳解。答錯的題目請先回去讀左邊的講解，再按最下面的按鈕重做。</p>
   <div id="qs">${u.qs.map((q,i)=>qHTML(u,q,i)).join('')}</div>
-  <div class="ctl"><button id="redo">重做本單元</button>${ui<U.length-1?`<a href="#${U[ui+1].id}">下一單元：${U[ui+1].t} →</a>`:`<a href="#ap-frq">接著練 FRQ →</a>`}</div>`;
-  $('qs').onclick=e=>{const b=e.target.closest('button[data-o]');if(!b)return;const id=b.dataset.q;if(id in S.ans)return;S.ans[id]=+b.dataset.o;save();const i=+id.split('-').pop();b.closest('.q').outerHTML=qHTML(u,u.qs[i],i);const t=stat(u);$('uscore').textContent=t.ok+'/'+t.n;drawNav(u.id)};
-  $('redo').onclick=()=>{u.qs.forEach((q,i)=>delete S.ans[u.id+'-'+i]);save();drawUnit(ui);drawNav(u.id)};
+  <div class="ctl"><button id="redo">重做本單元</button></div>`;
+  $('qs').onclick=e=>{const b=e.target.closest('button[data-o]');if(!b)return;const id=b.dataset.q;if(id in S.ans)return;S.ans[id]=+b.dataset.o;save();const i=+id.split('-').pop();b.closest('.q').outerHTML=qHTML(u,u.qs[i],i);const t=stat(u);$('uscore').textContent=t.ok+'/'+t.n;drawSide()};
+  $('redo').onclick=()=>{u.qs.forEach((q,i)=>delete S.ans[u.id+'-'+i]);save();drawQuiz(ui);drawSide()};
 }
 function qHTML(u,q,i){
   const id=u.id+'-'+i,ch=S.ans[id],done=ch!==undefined;
@@ -523,15 +555,16 @@ ans:`public int removeBelow(int min) {
     }
     return count;
 }`}];
-function drawFrq(){
-  $('frqBody').innerHTML=F.map(f=>{const st=S.frq[f.id]||{};const got=(st.r||[]).filter(Boolean).length;return`<h2>${f.t}</h2><p class="foot">${f.type}</p>
+function drawFrq(fi){
+  $('page').innerHTML=[F[fi]].map(f=>{const st=S.frq[f.id]||{};const got=(st.r||[]).filter(Boolean).length;return`<span class="foot">FRQ 練習 · ${f.type}</span><h1>${f.t.split('· ')[1]}</h1>
+  <p class="lead">先自己在框框裡寫，寫完再打開評分表逐項勾選。考試時是用電腦打字，但沒有編譯器幫你抓錯，所以要練到不靠編譯器也寫得對。</p>
   <div class="frq"><div class="spec">${f.spec}<pre>${hl(f.ex)}</pre>${f.spec2||''}</div>
   <div><label for="ta-${f.id}"><b>你的答案</b></label><textarea id="ta-${f.id}" data-f="${f.id}" spellcheck="false" placeholder="在這裡寫 Java 程式碼，會自動存在這台電腦上">${esc(st.code||'')}</textarea>
   <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center">評分表（寫完再打開） · 目前 <span id="pts-${f.id}" style="margin-left:4px">${got} / ${f.rub.length} 分</span></summary>
   <div class="rub">${f.rub.map((r,i)=>`<label><input type="checkbox" id="rb-${f.id}-${i}" data-f="${f.id}" data-i="${i}"${st.r&&st.r[i]?' checked':''}><span>${r}</span></label>`).join('')}</div>
   <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center">參考答案</summary><pre>${hl(f.ans)}</pre></details></details></div></div>`}).join('');
 }
-$('frqBody').addEventListener('input',e=>{const f=e.target.dataset.f;if(!f)return;const st=S.frq[f]=S.frq[f]||{};
+$('page').addEventListener('input',e=>{const f=e.target.dataset.f;if(!f)return;const st=S.frq[f]=S.frq[f]||{};
   if(e.target.tagName==='TEXTAREA')st.code=e.target.value;else{st.r=st.r||[];st.r[+e.target.dataset.i]=e.target.checked;const F0=F.find(x=>x.id===f);$('pts-'+f).textContent=st.r.filter(Boolean).length+' / '+F0.rub.length+' 分'}save()});
 
 /* ---------- glossary ---------- */
@@ -540,27 +573,38 @@ function drawWords(){const q=$('wq').value.trim().toLowerCase();$('wt').tBodies[
 $('wq').addEventListener('input',drawWords);
 
 /* ---------- routing ---------- */
-/* 學制清單：要加新學制，在這裡加一筆 {id, name}，
-   再加一個 <section class="view" id="v-該id">，hash 用 #該id 開頭即可 */
-const CUR=[{id:'ap',name:'AP'},{id:'ib',name:'IB DP'}];
+/* 學制清單：要加新學制，在 CUR 加一筆 {id, name, nav}。
+   nav 是左側目錄：[{g:群組名稱, items:[{h:網址 hash（以學制 id 開頭）, t:標題, v:要顯示的 section（v-後面的名字）, r:要執行的繪製函式}]}] */
+const CUR=[
+{id:'ap',name:'AP',nav:()=>[
+  {g:'開始',items:[{h:'ap',t:'總覽與程式追蹤器',v:'home',r:drawHome}]},
+  ...U.map((u,ui)=>({g:`Unit ${ui+1} · ${u.t}`,u,items:[
+    ...u.lessons.map((l,j)=>({h:`ap-u${ui+1}-${j+1}`,t:l.h,v:'page',r:()=>drawLesson(ui,j)})),
+    {h:`ap-u${ui+1}-quiz`,t:'陷阱與練習題',v:'page',r:()=>drawQuiz(ui)}]})),
+  {g:'FRQ 練習',items:F.map((f,i)=>({h:'ap-frq-'+(i+1),t:f.t.split('· ')[1],v:'page',r:()=>drawFrq(i)}))},
+  {g:'工具',items:[{h:'ap-words',t:'中英術語對照',v:'words',r:drawWords}]}]},
+{id:'ib',name:'IB DP',nav:()=>[
+  {g:'IB DP Computer Science',items:[{h:'ib',t:'總覽與考試配分',v:'ib'},{h:'ib-syl',t:'課程大綱',v:'ib-syl'},{h:'ib-vs',t:'和 AP CSA 比較',v:'ib-vs'}]}]}];
+const ALIAS={'ap-unit-1':'ap-u1-1','ap-unit-2':'ap-u2-1','ap-unit-3':'ap-u3-1','ap-unit-4':'ap-u4-1','ap-frq':'ap-frq-1'};
+const pnHTML=(a,b)=>(a?`<a href="#${a.h}"><span>❮ ${a.t}</span></a>`:'')+(b?`<a class="nx" href="#${b.h}"><span>${b.t} ❯</span></a>`:'');
 function route(){
-  const h=location.hash.slice(1)||'ap';
-  const cur=(CUR.find(c=>h===c.id||h.startsWith(c.id+'-'))||CUR[0]).id;
-  $('cur').innerHTML=CUR.map(c=>`<a href="#${c.id}" role="tab"${c.id===cur?' aria-current="page" aria-selected="true"':' aria-selected="false"'}>${c.name}</a>`).join('');
-  let view=cur,navOn='';
-  if(cur==='ap'){
-    const ui=U.findIndex(u=>u.id===h);
-    view=ui>=0?'unit':h==='ap-frq'?'frq':h==='ap-words'?'words':'home';
-    if(view==='home')drawHome();
-    if(view==='unit')drawUnit(ui);
-    if(view==='frq')drawFrq();
-    if(view==='words')drawWords();
-    navOn=view==='unit'?h:view==='home'?'ap':h;
-  }
-  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+view));
-  drawNav(navOn);
+  let h=location.hash.slice(1)||'ap';h=ALIAS[h]||h;
+  const C=CUR.find(c=>h===c.id||h.startsWith(c.id+'-'))||CUR[0];
+  $('cur').innerHTML=CUR.map(c=>`<a href="#${c.id}"${c===C?' aria-current="page"':''}>${c.name}</a>`).join('');
+  navG=C.nav();
+  const flat=navG.flatMap(g=>g.items);
+  let i=flat.findIndex(p=>p.h===h);if(i<0)i=0;
+  const P=flat[i];navH=P.h;
+  if(P.r)P.r();
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+P.v));
+  $('pnTop').innerHTML=$('pnBot').innerHTML=pnHTML(flat[i-1],flat[i+1]);
+  drawSide();
+  document.body.classList.remove('menu');$('menuBtn').setAttribute('aria-expanded','false');
   scrollTo(0,0);
 }
+$('menuBtn').addEventListener('click',()=>{const o=document.body.classList.toggle('menu');$('menuBtn').setAttribute('aria-expanded',o)});
+addEventListener('keydown',e=>{if(e.key==='Escape'){document.body.classList.remove('menu');$('menuBtn').setAttribute('aria-expanded','false')}});
+const hdrRO=new ResizeObserver(()=>document.documentElement.style.setProperty('--hh',$('hdr').offsetHeight+'px'));hdrRO.observe($('hdr'));
 addEventListener('hashchange',route);
 $('resetAll').addEventListener('click',e=>{const b=e.target;if(b.dataset.c){S={ans:{},frq:{}};save();b.textContent='清除所有作答紀錄';delete b.dataset.c;route()}else{b.dataset.c=1;b.textContent='確定要清除嗎？再按一次'}});
 drawTr();route();
