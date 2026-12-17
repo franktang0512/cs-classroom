@@ -210,10 +210,12 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
   <div data-lang="zh">
     <h1>和 AP CSA 比較</h1>
     <p>IB HL 的 OOP 範圍比 AP CSA 大：AP 新版不考繼承和多型，IB HL 要考，還要會實作資料結構。AP CSA 只能用 Java，IB 可以選 Python。IB 還有 IA，要自己做一個完整的程式專案。</p>
+    <p>繼承、多型、抽象類別、介面、組合與聚合、UML 類別圖，都在 AP 區的 <a href="#ap-S1">OOP 補充單元</a>。</p>
   </div>
   <div data-lang="en">
     <h1>Compared with AP CSA</h1>
     <p>IB HL covers more OOP than AP CSA: the revised AP exam no longer tests inheritance and polymorphism, while IB HL does, and also asks students to implement data structures. AP CSA is Java only; IB allows Python. IB also has the IA, a complete programming project of the student's own.</p>
+    <p>Inheritance, polymorphism, abstract classes, interfaces, composition and aggregation, and UML class diagrams are all in the <a href="#ap-S1">OOP Extension unit</a> of the AP section.</p>
   </div>
 </div></div></section>
 
@@ -252,12 +254,12 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
   </div></div>
   <div class="band" style="padding-top:0"><div class="wrap">
     <div data-lang="zh">
-      <h2>四個單元</h2>
-      <p>每個單元都有重點講解，加上附詳解的選擇題。作答紀錄只存在這台電腦的瀏覽器裡。</p>
+      <h2>課程單元</h2>
+      <p>四個單元完全依照 AP 官方課綱，每個單元都有重點講解，加上附詳解的選擇題；最後一個「OOP 補充」是 AP 不考、但學 OOP 一定要會的進階內容。作答紀錄只存在這台電腦的瀏覽器裡。</p>
     </div>
     <div data-lang="en">
-      <h2>Four units</h2>
-      <p>Each unit has short lessons and multiple-choice questions with explanations. Your answers are saved only in this browser.</p>
+      <h2>Units</h2>
+      <p>The four units follow the official AP course framework, each with short lessons and multiple-choice questions with explanations. The final “OOP Extension” covers advanced object-oriented topics that AP no longer tests but every OOP learner needs. Your answers are saved only in this browser.</p>
     </div>
     <div class="units" id="unitCards"></div>
     <div data-lang="zh">
@@ -293,12 +295,13 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
 
 <script src="ap-content.js"></script>
 <script src="ap-content-34.js"></script>
+<script src="ap-content-oop.js"></script>
 <script>
 {
 let lang=document.documentElement.lang==='en'?'en':'zh';
 const T=x=>x==null?'':typeof x==='object'&&!Array.isArray(x)?(x[lang]??x.zh):x;
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-const KW='public|private|static|void|int|double|boolean|new|return|if|else|for|while|class|this|true|false|null|String|import|throws';
+const KW='public|private|static|void|int|double|boolean|new|return|if|else|for|while|class|this|true|false|null|String|import|throws|extends|implements|abstract|interface|super|instanceof|protected|final|break';
 const hl=src=>esc(src).replace(new RegExp('(//.*$)|("(?:[^"\\\\]|\\\\.)*")|\\b('+KW+')\\b|\\b(\\d+(?:\\.\\d+)?)\\b','gm'),(m,c,s,k,n)=>c?`<span class="c">${c}</span>`:s?`<span class="s">${s}</span>`:k?`<span class="k">${k}</span>`:`<span class="n">${n}</span>`);
 const OC={1:'#0d7680',2:'#990f3d',3:'#7a5a00'};
 const $=id=>document.getElementById(id);
@@ -392,6 +395,8 @@ const stat=u=>{const ids=u.qs.map((q,i)=>u.id+'-'+i),done=ids.filter(i=>i in S.a
 
 /* ---------- 側邊目錄與首頁 sidebar & home ---------- */
 let navG=[],navH='';
+const hashOf=l=>'ap-'+l.n.replace('.','-');
+const uLabel=(u,i)=>u.extra?(lang==='zh'?'補充 · AP 不考':'Extra · not on the AP exam'):`Unit ${i+1} · ${t('weight')} ${u.w}`;
 const openG=new Set();   // 使用者手動展開的單元
 function drawSide(){
   const item=p=>`<a href="#${p.h}"${p.h===navH?' aria-current="page"':''}>${p.n?`<b>${p.n}</b>`:''}<span>${T(p.t)}</span></a>`;
@@ -404,13 +409,13 @@ function drawSide(){
 $('side').addEventListener('toggle',e=>{const g=+e.target.dataset.g;if(e.target.open)openG.add(g);else openG.delete(g)},true);
 function drawHome(){
   drawTr();
-  $('unitCards').innerHTML=U.map((u,i)=>{const s=stat(u);return`<a class="unit" href="#ap-${i+1}-1"><span class="w">Unit ${i+1} · ${t('weight')} ${u.w}</span><b>${u.t}</b>${lang==='zh'?u.zh:''}<div class="prog"><i style="width:${s.ok/s.n*100}%"></i></div><span class="pt">${t('corr')(s.ok,s.n,s.d-s.ok)}</span></a>`}).join('');
+  $('unitCards').innerHTML=U.map((u,i)=>{const s=stat(u);return`<a class="unit" href="#${hashOf(u.lessons[0])}"><span class="w">${uLabel(u,i)}</span><b>${u.t}</b>${lang==='zh'?u.zh:''}<div class="prog"><i style="width:${s.ok/s.n*100}%"></i></div><span class="pt">${t('corr')(s.ok,s.n,s.d-s.ok)}</span></a>`}).join('');
 }
 
 /* ---------- 課程頁與練習題 lessons & quizzes ---------- */
 function drawLesson(ui,j){
   const u=U[ui],l=u.lessons[j];
-  $('page').innerHTML=`<span class="foot">Unit ${ui+1} · ${u.t}${lang==='zh'?`（${u.zh}）`:''}${j===0?` · ${t('weight')} ${u.w}`:''}</span><h1>${l.n} ${T(l.h)}</h1><p>${T(l.p)}</p><pre>${hl(T(l.code))}</pre>${l.full?`<div class="full"><button class="pri" data-full="${ui}-${j}">${t('fullBtn')}</button><span>${t('fullHint')}</span></div>`:''}`;
+  $('page').innerHTML=`<span class="foot">${u.extra?T(u.tag):`Unit ${ui+1} · ${u.t}${lang==='zh'?`（${u.zh}）`:''}${j===0?` · ${t('weight')} ${u.w}`:''}`}</span><h1>${l.n} ${T(l.h)}</h1>${u.extra&&j===0?`<p class="lead">${T(u.intro)}</p>`:''}<p>${T(l.p)}</p><pre>${hl(T(l.code))}</pre>${l.full?`<div class="full"><button class="pri" data-full="${ui}-${j}">${t('fullBtn')}</button><span>${t('fullHint')}</span></div>`:''}`;
 }
 /* ---------- 完整程式浮動視窗 floating code window ---------- */
 let winSrc=null,winPlaced=false;
@@ -445,7 +450,7 @@ function qHTML(u,q,i){
 }
 function drawQuiz(ui){
   const u=U[ui],s=stat(u);
-  $('page').innerHTML=`<div class="uh"><div><span class="foot">Unit ${ui+1} · ${u.t}</span><h1>${t('quiz')}</h1></div><div><div class="score" id="uscore">${s.ok}/${s.n}</div><span class="foot">${t('unitScore')}</span></div></div>
+  $('page').innerHTML=`<div class="uh"><div><span class="foot">${u.extra?T(u.tag):`Unit ${ui+1} · ${u.t}`}</span><h1>${t('quiz')}</h1></div><div><div class="score" id="uscore">${s.ok}/${s.n}</div><span class="foot">${t('unitScore')}</span></div></div>
   <div class="trap"><h3>${t('trap')}</h3><ul>${T(u.trap).map(x=>`<li>${x}</li>`).join('')}</ul></div>
   <p>${t('quizIntro')}</p>
   <div id="qs">${u.qs.map((q,i)=>qHTML(u,q,i)).join('')}</div>
@@ -545,7 +550,7 @@ $('page').addEventListener('input',e=>{const f=e.target.dataset.f;if(!f)return;c
   if(e.target.tagName==='TEXTAREA')st.code=e.target.value;else{st.r=st.r||[];st.r[+e.target.dataset.i]=e.target.checked;const F0=F.find(x=>x.id===f);$('pts-'+f).textContent=st.r.filter(Boolean).length+' / '+T(F0.rub).length+' '+t('pts')}save()});
 
 /* ---------- 術語 glossary: [English, 中文, 中文說明, English meaning] ---------- */
-const W=[['class','類別','物件的設計圖','A blueprint for objects'],['object / instance','物件 / 實例','用 new 依照類別建出來的東西','Something created from a class with new'],['instance variable','實例變數','每個物件各自有一份的資料','Data each object has its own copy of'],['constructor','建構子','建立物件時執行，負責設定初始值','Runs when an object is created and sets initial values'],['method','方法','類別裡的函式','A function that belongs to a class'],['parameter','參數','方法宣告裡用來接收值的變數','A variable in a method header that receives a value'],['argument','引數','呼叫方法時實際傳進去的值','The actual value passed when calling a method'],['return type','回傳型別','方法回傳值的型別，不回傳就是 void','The type of value a method returns; void if none'],['primitive type','基本型別','int、double、boolean','int, double, boolean'],['reference','參考','物件變數存的東西，指向 heap 裡的物件','What an object variable holds: a pointer to an object on the heap'],['null','空參考','沒有指向任何物件','Refers to no object'],['aliasing','別名','兩個變數指向同一個物件','Two variables referring to the same object'],['encapsulation','封裝','資料設成 private，只透過方法存取','Keeping data private and accessing it only through methods'],['accessor / getter','存取方法','回傳資料但不修改','Returns data without changing it'],['mutator / setter','修改方法','修改物件的資料','Changes an object’s data'],['static','靜態','屬於類別，所有物件共用','Belongs to the class and is shared by all objects'],['shadowing','遮蔽','區域變數和 instance variable 同名時，蓋過 instance variable','A local variable or parameter hiding an instance variable with the same name'],['scope','作用域','變數在哪個範圍內可以使用','Where in the code a variable can be used'],['overloading','多載','同名方法，但參數不同','Methods with the same name but different parameters'],['immutable','不可變','建立後不能修改，例如 String','Cannot be changed after creation, like String'],['concatenation','串接','用 + 把字串接起來','Joining strings with +'],['casting','轉型','例如 (int) 3.7','Converting a type, e.g. (int) 3.7'],['integer division','整數除法','int / int，小數捨去','int / int; the fractional part is dropped'],['short-circuit evaluation','短路求值','&& 和 || 在結果確定後就不看右邊','&& and || stop once the result is known'],['De Morgan’s law','笛摩根定律','!(a && b) == !a || !b','!(a && b) == !a || !b'],['nested loop','巢狀迴圈','迴圈裡面還有迴圈','A loop inside another loop'],['traverse','走訪','一個一個看過所有元素','Visit every element in turn'],['index','索引','從 0 開始的位置編號','A position number starting at 0'],['out of bounds','索引超出範圍','用了 < 0 或 ≥ 長度的索引','Using an index below 0 or at least the length'],['enhanced for / for-each','加強型 for','for (int v : arr)','for (int v : arr)'],['wrapper class','包裝類別','Integer、Double，把基本型別包成物件','Integer, Double: object versions of primitives'],['autoboxing','自動裝箱','int 和 Integer 之間自動轉換','Automatic conversion between int and Integer'],['2D array','二維陣列','陣列的陣列，有列和行','An array of arrays, with rows and columns'],['row-major order','列優先順序','一列一列走訪','Visiting a 2D array one row at a time'],['linear search','線性搜尋','從頭到尾一個一個找','Checking each element from start to end'],['selection sort','選擇排序','每次選出最小的放到前面','Repeatedly move the smallest remaining element to the front'],['insertion sort','插入排序','把每個元素插入前面已排好的部分','Insert each element into the sorted part before it'],['precondition','前置條件','呼叫方法前就保證成立的條件，FRQ 可以直接假設','Guaranteed true before a method is called; you may assume it in FRQs'],['postcondition','後置條件','方法執行完後必須成立的條件','Must be true after the method finishes'],['trace','追蹤','手動一步步執行程式碼','Run code by hand, step by step']];
+const W=[['class','類別','物件的設計圖','A blueprint for objects'],['object / instance','物件 / 實例','用 new 依照類別建出來的東西','Something created from a class with new'],['instance variable','實例變數','每個物件各自有一份的資料','Data each object has its own copy of'],['constructor','建構子','建立物件時執行，負責設定初始值','Runs when an object is created and sets initial values'],['method','方法','類別裡的函式','A function that belongs to a class'],['parameter','參數','方法宣告裡用來接收值的變數','A variable in a method header that receives a value'],['argument','引數','呼叫方法時實際傳進去的值','The actual value passed when calling a method'],['return type','回傳型別','方法回傳值的型別，不回傳就是 void','The type of value a method returns; void if none'],['primitive type','基本型別','int、double、boolean','int, double, boolean'],['reference','參考','物件變數存的東西，指向 heap 裡的物件','What an object variable holds: a pointer to an object on the heap'],['null','空參考','沒有指向任何物件','Refers to no object'],['aliasing','別名','兩個變數指向同一個物件','Two variables referring to the same object'],['encapsulation','封裝','資料設成 private，只透過方法存取','Keeping data private and accessing it only through methods'],['accessor / getter','存取方法','回傳資料但不修改','Returns data without changing it'],['mutator / setter','修改方法','修改物件的資料','Changes an object’s data'],['static','靜態','屬於類別，所有物件共用','Belongs to the class and is shared by all objects'],['shadowing','遮蔽','區域變數和 instance variable 同名時，蓋過 instance variable','A local variable or parameter hiding an instance variable with the same name'],['scope','作用域','變數在哪個範圍內可以使用','Where in the code a variable can be used'],['overloading','多載','同名方法，但參數不同','Methods with the same name but different parameters'],['immutable','不可變','建立後不能修改，例如 String','Cannot be changed after creation, like String'],['concatenation','串接','用 + 把字串接起來','Joining strings with +'],['casting','轉型','例如 (int) 3.7','Converting a type, e.g. (int) 3.7'],['integer division','整數除法','int / int，小數捨去','int / int; the fractional part is dropped'],['short-circuit evaluation','短路求值','&& 和 || 在結果確定後就不看右邊','&& and || stop once the result is known'],['De Morgan’s law','笛摩根定律','!(a && b) == !a || !b','!(a && b) == !a || !b'],['nested loop','巢狀迴圈','迴圈裡面還有迴圈','A loop inside another loop'],['traverse','走訪','一個一個看過所有元素','Visit every element in turn'],['index','索引','從 0 開始的位置編號','A position number starting at 0'],['out of bounds','索引超出範圍','用了 < 0 或 ≥ 長度的索引','Using an index below 0 or at least the length'],['enhanced for / for-each','加強型 for','for (int v : arr)','for (int v : arr)'],['wrapper class','包裝類別','Integer、Double，把基本型別包成物件','Integer, Double: object versions of primitives'],['autoboxing','自動裝箱','int 和 Integer 之間自動轉換','Automatic conversion between int and Integer'],['2D array','二維陣列','陣列的陣列，有列和行','An array of arrays, with rows and columns'],['row-major order','列優先順序','一列一列走訪','Visiting a 2D array one row at a time'],['linear search','線性搜尋','從頭到尾一個一個找','Checking each element from start to end'],['selection sort','選擇排序','每次選出最小的放到前面','Repeatedly move the smallest remaining element to the front'],['insertion sort','插入排序','把每個元素插入前面已排好的部分','Insert each element into the sorted part before it'],['precondition','前置條件','呼叫方法前就保證成立的條件，FRQ 可以直接假設','Guaranteed true before a method is called; you may assume it in FRQs'],['postcondition','後置條件','方法執行完後必須成立的條件','Must be true after the method finishes'],['trace','追蹤','手動一步步執行程式碼','Run code by hand, step by step'],['inheritance','繼承','子類別自動擁有父類別的方法（is-a）','A subclass gets the methods of its superclass (is-a)'],['superclass / subclass','父類別 / 子類別','被繼承的類別 / 繼承別人的類別','The class inherited from / the class that inherits'],['override','覆寫','子類別用相同簽章重新定義父類別的方法','A subclass redefines a superclass method with the same signature'],['polymorphism','多型','同一個呼叫，依物件實際型別執行不同版本','One call runs different versions depending on the actual object type'],['abstract class','抽象類別','不能 new，可以有抽象方法','Cannot be instantiated; may have abstract methods'],['interface','介面','只規定要有哪些方法；用 implements 實作','Lists required methods; classes implement it'],['composition','組合','整體建立並擁有零件（has-a）','The whole creates and owns its parts (has-a)'],['aggregation','聚合','整體參考獨立存在的物件（has-a）','The whole refers to objects that exist independently (has-a)'],['UML class diagram','UML 類別圖','用三格方框畫出類別的屬性和方法','A three-part box showing a class’s attributes and methods']];
 function drawWords(){
   $('wq').placeholder=t('wsearch');$('wth').textContent=t('wth');
   const q=$('wq').value.trim().toLowerCase(),c=lang==='en'?3:2;
@@ -560,8 +565,8 @@ $('wq').addEventListener('input',drawWords);
 const CUR=[
 {id:'ap',name:'AP',nav:()=>[
   {g:{zh:'開始',en:'Start'},items:[{h:'ap',t:{zh:UI.zh.home,en:UI.en.home},v:'home',r:drawHome}]},
-  ...U.map((u,ui)=>({g:`Unit ${ui+1} · ${u.t}`,u,items:[
-    ...u.lessons.map((l,j)=>({h:'ap-'+l.n.replace('.','-'),n:l.n,t:l.h,v:'page',r:()=>drawLesson(ui,j)})),
+  ...U.map((u,ui)=>({g:u.extra?u.tag:`Unit ${ui+1} · ${u.t}`,u,items:[
+    ...u.lessons.map((l,j)=>({h:hashOf(l),n:l.n,t:l.h,v:'page',r:()=>drawLesson(ui,j)})),
     {h:`ap-${ui+1}-quiz`,t:{zh:UI.zh.quiz,en:UI.en.quiz},v:'page',r:()=>drawQuiz(ui)}]})),
   {g:{zh:UI.zh.frqG,en:UI.en.frqG},items:F.map((f,i)=>({h:'ap-frq-'+(i+1),t:f.t,v:'page',r:()=>drawFrq(i)}))},
   {g:{zh:'工具',en:'Tools'},items:[{h:'ap-words',t:{zh:UI.zh.words,en:UI.en.words},v:'words',r:drawWords}]}]},
