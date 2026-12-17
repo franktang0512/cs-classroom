@@ -1,8 +1,8 @@
-/* OOP 補充單元：新版 AP CSA 不考，但 IB DP HL（B3）與舊版 AP 考古題會用到（格式同 ap-content.js） */
+/* OOP 補充單元：類別之間的關係（格式同 ap-content.js） */
 (function(){
 const CE=window.AP_CE;
-const U5={id:'ap-unit-oop',extra:true,t:'OOP Extension',zh:'OOP 補充',tag:{zh:'補充 · OOP 進階（AP 不考）',en:'Extra · More OOP (not on the AP exam)'},
-intro:{zh:'這個單元的內容 2025 年起的 AP CSA 不考，但想真正學會物件導向一定要懂；IB DP HL 的 B3 會考，舊版 AP 考古題也常出現。',en:'This unit is not on the AP CSA exam from 2025, but it is essential for really understanding object-oriented programming. IB DP HL (B3) tests it, and older AP past papers use it often.'},
+const U5={id:'ap-unit-oop',extra:true,t:'OOP Extension',zh:'OOP 補充',tag:{zh:'補充 · OOP 進階',en:'Extra · More OOP'},
+intro:{zh:'前面的單元學的是怎麼寫好一個類別；這個補充單元講的是類別和類別之間的關係：繼承、多型、抽象類別、介面，以及怎麼用 UML 把它們畫出來。這些是物件導向真正的核心。',en:'The earlier units are about writing a single class well. This extra unit is about how classes relate to each other: inheritance, polymorphism, abstract classes and interfaces, and how to draw them in UML. This is the real heart of object-oriented programming.'},
 lessons:[
 {n:'S1',h:{zh:'繼承',en:'Inheritance'},
 p:{zh:'<b>繼承</b>讓一個類別（<b>子類別</b>，subclass）自動擁有另一個類別（<b>父類別</b>，superclass）的方法，用 <code>extends</code> 表示。關係要符合「<b>is-a</b>」：Dog <i>is an</i> Animal。子類別可以加自己的方法和變數。注意兩點：父類別的 <code>private</code> 變數子類別<b>不能直接用</b>，要透過 public 方法；constructor <b>不會被繼承</b>。Java 一個類別只能 extends 一個父類別。',
@@ -552,8 +552,8 @@ class Team {
     public String toString() { return name + ": " + players; }
 }`},
 {n:'S9',h:{zh:'UML 類別圖',en:'UML Class Diagrams'},
-p:{zh:'<b>UML 類別圖</b>是用圖表示類別的標準畫法，IB 考試會要你看圖寫程式，或從程式畫圖。每個類別是一個三格的框：類別名稱、屬性、方法。<code>-</code> 是 private、<code>+</code> 是 public、<code>#</code> 是 protected，型別寫在冒號後面。類別之間的線：空心三角形實線是繼承、空心三角形虛線是實作介面、實心菱形是組合、空心菱形是聚合。按「看完整程式」可以看到這張圖對應的 Java 程式碼。',
-en:'A <b>UML class diagram</b> is the standard way to draw classes; IB exams ask you to write code from a diagram or draw one from code. Each class is a box with three parts: name, attributes, methods. <code>-</code> means private, <code>+</code> public and <code>#</code> protected, with types after a colon. Lines between classes: a solid line with a hollow triangle is inheritance, a dashed line with a hollow triangle is implementing an interface, a filled diamond is composition and a hollow diamond is aggregation. Open the full program to see the Java code for this diagram.'},
+p:{zh:'<b>UML 類別圖</b>是用圖表示類別的標準畫法。常見的練習是看圖寫出程式，或從程式畫出圖。每個類別是一個三格的框：類別名稱、屬性、方法。<code>-</code> 是 private、<code>+</code> 是 public、<code>#</code> 是 protected，型別寫在冒號後面。類別之間的線：空心三角形實線是繼承、空心三角形虛線是實作介面、實心菱形是組合、空心菱形是聚合。按「看完整程式」可以看到這張圖對應的 Java 程式碼。',
+en:'A <b>UML class diagram</b> is the standard way to draw classes. Typical exercises are writing code from a diagram or drawing one from code. Each class is a box with three parts: name, attributes, methods. <code>-</code> means private, <code>+</code> public and <code>#</code> protected, with types after a colon. Lines between classes: a solid line with a hollow triangle is inheritance, a dashed line with a hollow triangle is implementing an interface, a filled diamond is composition and a hollow diamond is aggregation. Open the full program to see the Java code for this diagram.'},
 code:{zh:`+--------------------------------+
 |          BankAccount           |
 +--------------------------------+

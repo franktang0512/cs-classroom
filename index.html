@@ -255,11 +255,11 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
   <div class="band" style="padding-top:0"><div class="wrap">
     <div data-lang="zh">
       <h2>課程單元</h2>
-      <p>四個單元完全依照 AP 官方課綱，每個單元都有重點講解，加上附詳解的選擇題；最後一個「OOP 補充」是 AP 不考、但學 OOP 一定要會的進階內容。作答紀錄只存在這台電腦的瀏覽器裡。</p>
+      <p>四個單元完全依照 AP 官方課綱，每個單元都有重點講解，加上附詳解的選擇題；最後的「OOP 補充」介紹類別之間的關係：繼承、多型、抽象類別與介面。作答紀錄只存在這台電腦的瀏覽器裡。</p>
     </div>
     <div data-lang="en">
       <h2>Units</h2>
-      <p>The four units follow the official AP course framework, each with short lessons and multiple-choice questions with explanations. The final “OOP Extension” covers advanced object-oriented topics that AP no longer tests but every OOP learner needs. Your answers are saved only in this browser.</p>
+      <p>The four units follow the official AP course framework, each with short lessons and multiple-choice questions with explanations. The final “OOP Extension” covers how classes relate to each other: inheritance, polymorphism, abstract classes and interfaces. Your answers are saved only in this browser.</p>
     </div>
     <div class="units" id="unitCards"></div>
     <div data-lang="zh">
@@ -453,7 +453,7 @@ const stat=u=>{const ids=u.qs.map((q,i)=>u.id+'-'+i),done=ids.filter(i=>i in S.a
 /* ---------- 側邊目錄與首頁 sidebar & home ---------- */
 let navG=[],navH='';
 const hashOf=l=>'ap-'+l.n.replace('.','-');
-const uLabel=(u,i)=>u.extra?(lang==='zh'?'補充 · AP 不考':'Extra · not on the AP exam'):`Unit ${i+1} · ${t('weight')} ${u.w}`;
+const uLabel=(u,i)=>u.extra?(lang==='zh'?'補充':'Extra'):`Unit ${i+1} · ${t('weight')} ${u.w}`;
 const openG=new Set();   // 使用者手動展開的單元
 function drawSide(){
   const item=p=>`<a href="#${p.h}"${p.h===navH?' aria-current="page"':''}>${p.n?`<b>${p.n}</b>`:''}<span>${T(p.t)}</span></a>`;
