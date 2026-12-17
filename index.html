@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>國際課程 CS 教室</title>
-<meta name="claude:search" content="A bilingual (Traditional Chinese and English) interactive computer science classroom for international curricula, with a header switcher between AP Computer Science A and IB DP Computer Science and a language toggle. A left sidebar lists one lesson per page, W3Schools-style, with previous and next buttons. The AP section has a Java code tracer showing variables and objects in memory, lessons for four units, multiple-choice questions with explanations, free-response practice with a rubric, and a glossary; the IB DP section outlines the syllabus and assessment. Pink newspaper-style page with teal and claret accents.">
+<meta name="claude:search" content="A bilingual (Traditional Chinese and English) interactive computer science classroom for international curricula, with a header switcher between AP Computer Science A and IB DP Computer Science and a language toggle. A collapsible left sidebar lists all 53 AP CSA topics, one lesson per page, W3Schools-style, with previous and next buttons; each lesson shows a short code excerpt and opens the full Java program in a draggable, resizable floating window. Also a code tracer showing variables and objects in memory, multiple-choice quizzes with explanations, free-response practice with a rubric, and a glossary. Pink newspaper-style page with teal and claret accents.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&family=Noto+Sans+TC:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -20,6 +20,7 @@ h1,h2,h3{font-family:"Libre Franklin","Noto Sans TC",sans-serif;font-weight:800;
 h1{font-size:clamp(32px,5vw,52px)}h2{font-size:clamp(26px,3.4vw,38px)}h3{font-size:20px;margin-top:1.4em}
 p{margin:.4em 0 .8em;max-width:68ch}
 a{color:var(--teal)}
+code,pre,textarea,.opts button,.var,.obj,.out{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
 code,pre{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-size:14px}
 :not(pre)>code{background:var(--card);border:1px solid var(--line);padding:1px 5px;border-radius:4px}
 pre{background:var(--code);color:var(--codeink);padding:14px 16px;border-radius:8px;margin:.6em 0 1em;line-height:1.55;overflow-x:auto}
@@ -38,8 +39,24 @@ header .cur a:not([aria-current]):hover{background:rgba(255,255,255,.15)}
 #menuBtn{display:none;color:#fff;border-color:#fff;margin:6px 0;padding:6px 14px}
 .shell{display:grid;grid-template-columns:270px minmax(0,1fr);align-items:start}
 #side{position:sticky;top:var(--hh,60px);height:calc(100vh - var(--hh,60px));overflow-y:auto;background:var(--card);border-right:1px solid var(--line);padding:8px 0 48px;overscroll-behavior:contain}
-#side h5{margin:18px 16px 4px;font-size:13px;color:var(--claret);font-weight:600;display:flex;justify-content:space-between;gap:8px;line-height:1.35}
-#side h5 small{color:var(--mute);font-weight:400;flex:none}
+#side h5,#side summary{margin:0;padding:14px 16px 4px;font-size:13px;color:var(--claret);font-weight:600;display:flex;justify-content:space-between;gap:8px;line-height:1.35}
+#side summary{min-height:44px;align-items:center;padding-top:8px;padding-bottom:8px;cursor:pointer;list-style:none}
+#side summary::-webkit-details-marker{display:none}
+#side summary span::before{content:"▸";display:inline-block;width:1em;transition:transform .15s}
+#side details[open] summary span::before{transform:rotate(90deg)}
+#side h5 small,#side summary small{color:var(--mute);font-weight:400;flex:none}
+#side a b{font-weight:600;color:var(--mute);margin-right:6px;font-size:13px;flex:none}
+#side a[aria-current] b{color:#fff}
+.win{position:fixed;z-index:20;display:flex;flex-direction:column;background:var(--code);border-radius:10px;box-shadow:0 18px 50px rgba(0,0,0,.45);overflow:hidden;min-width:280px;min-height:180px}
+.win[hidden]{display:none}
+.win-bar{display:flex;align-items:center;gap:6px;padding:4px 6px 4px 14px;background:var(--claret);color:#fff;cursor:move;touch-action:none;user-select:none;-webkit-user-select:none}
+.win-bar b{flex:1;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.win-bar button{color:#fff;border-color:rgba(255,255,255,.6);padding:4px 12px;font-size:14px}
+.win pre{flex:1;margin:0;border-radius:0;overflow:auto;font-size:13px}
+.win-grip{position:absolute;right:0;bottom:0;width:28px;height:28px;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 55%,#9a8a84 55% 62%,transparent 62% 72%,#9a8a84 72% 79%,transparent 79%)}
+.full{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:-4px 0 16px}
+.full span{color:var(--mute);font-size:14px}
+#winCopy[data-ok]::after{content:" ✓"}
 #side a{display:flex;align-items:center;min-height:44px;padding:6px 16px 6px 24px;color:var(--ink);text-decoration:none;font-size:15px;line-height:1.3}
 #side a:hover{background:var(--bg)}
 #side a[aria-current]{background:var(--teal);color:#fff;font-weight:600}
@@ -268,6 +285,14 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
 </main>
 </div>
 
+<div class="win" id="win" hidden role="dialog" aria-labelledby="winT">
+  <div class="win-bar" id="winBar"><b id="winT"></b><button id="winCopy"><span data-lang="zh">複製</span><span data-lang="en">Copy</span></button><button id="winX" aria-label="關閉 / Close">✕</button></div>
+  <pre id="winCode"></pre>
+  <div class="win-grip" id="winGrip" aria-hidden="true"></div>
+</div>
+
+<script src="ap-content.js"></script>
+<script src="ap-content-34.js"></script>
 <script>
 {
 let lang=document.documentElement.lang==='en'?'en':'zh';
@@ -280,8 +305,8 @@ const $=id=>document.getElementById(id);
 
 /* ---------- 介面文字 UI strings ---------- */
 const UI={
-zh:{obj:'物件',noVar:'還沒有變數',noObj:'還沒有物件',step:(i,n)=>`第 ${i} / ${n} 步`,weight:'考試佔比 約',corr:(o,n,w)=>`答對 ${o} / ${n} 題${w?`，答錯 ${w} 題`:''}`,quiz:'陷阱與練習題',trap:'常見陷阱（特別是學過 C++ 或 Python 的人）',quizIntro:'選了就會顯示詳解。答錯的題目請先回去讀左邊的講解，再按最下面的按鈕重做。',redo:'重做本單元',unitScore:'本單元答對題數',qn:i=>`第 ${i} 題`,right:'答對了',wrong:a=>`答錯了，正確答案是 ${a}`,frqLead:'先自己在框框裡寫，寫完再打開評分表逐項勾選。考試時是用電腦打字，但沒有編譯器幫你抓錯，所以要練到不靠編譯器也寫得對。',yours:'你的答案',ph:'在這裡寫 Java 程式碼，會自動存在這台電腦上',rub:'評分表（寫完再打開） · 目前',pts:'分',sol:'參考答案',frqG:'FRQ 練習',start:'開始',tools:'工具',home:'總覽與程式追蹤器',words:'中英術語對照',wsearch:'搜尋中文或英文',wth:'說明',reset:'清除所有作答紀錄',resetQ:'確定要清除嗎？再按一次',title:'國際課程 CS 教室'},
-en:{obj:'object',noVar:'No variables yet',noObj:'No objects yet',step:(i,n)=>`Step ${i} of ${n}`,weight:'About',corr:(o,n,w)=>`${o} / ${n} correct${w?`, ${w} wrong`:''}`,quiz:'Pitfalls and practice',trap:'Common pitfalls (especially if you learned C++ or Python first)',quizIntro:'Pick an answer to see the explanation. If you get one wrong, reread the lessons in the sidebar, then use the button at the bottom to try again.',redo:'Redo this unit',unitScore:'Correct in this unit',qn:i=>`Question ${i}`,right:'Correct',wrong:a=>`Not quite. The answer is ${a}`,frqLead:'Write your answer in the box first, then open the rubric and check each point. The exam is typed, but there is no compiler to catch mistakes, so practise writing code that is right without one.',yours:'Your answer',ph:'Write your Java code here. It is saved on this computer automatically.',rub:'Scoring rubric (open after writing) · now',pts:'pts',sol:'Sample solution',frqG:'FRQ practice',start:'Start',tools:'Tools',home:'Overview and code tracer',words:'Glossary',wsearch:'Search in English or Chinese',wth:'Meaning',reset:'Clear all saved answers',resetQ:'Clear everything? Press again',title:'International CS Classroom'}};
+zh:{obj:'物件',noVar:'還沒有變數',noObj:'還沒有物件',step:(i,n)=>`第 ${i} / ${n} 步`,weight:'考試佔比 約',corr:(o,n,w)=>`答對 ${o} / ${n} 題${w?`，答錯 ${w} 題`:''}`,quiz:'陷阱與練習題',trap:'常見陷阱（特別是學過 C++ 或 Python 的人）',quizIntro:'選了就會顯示詳解。答錯的題目請先回去讀左邊的講解，再按最下面的按鈕重做。',redo:'重做本單元',unitScore:'本單元答對題數',qn:i=>`第 ${i} 題`,right:'答對了',wrong:a=>`答錯了，正確答案是 ${a}`,frqLead:'先自己在框框裡寫，寫完再打開評分表逐項勾選。考試時是用電腦打字，但沒有編譯器幫你抓錯，所以要練到不靠編譯器也寫得對。',yours:'你的答案',ph:'在這裡寫 Java 程式碼，會自動存在這台電腦上',rub:'評分表（寫完再打開） · 目前',pts:'分',sol:'參考答案',frqG:'FRQ 練習',start:'開始',tools:'工具',home:'總覽與程式追蹤器',words:'中英術語對照',wsearch:'搜尋中文或英文',wth:'說明',reset:'清除所有作答紀錄',resetQ:'確定要清除嗎？再按一次',title:'國際課程 CS 教室',fullBtn:'看完整程式',fullHint:'上面是精簡版；完整程式可以直接編譯執行，視窗可以拖動和縮放。',fullTitle:'完整程式'},
+en:{obj:'object',noVar:'No variables yet',noObj:'No objects yet',step:(i,n)=>`Step ${i} of ${n}`,weight:'About',corr:(o,n,w)=>`${o} / ${n} correct${w?`, ${w} wrong`:''}`,quiz:'Pitfalls and practice',trap:'Common pitfalls (especially if you learned C++ or Python first)',quizIntro:'Pick an answer to see the explanation. If you get one wrong, reread the lessons in the sidebar, then use the button at the bottom to try again.',redo:'Redo this unit',unitScore:'Correct in this unit',qn:i=>`Question ${i}`,right:'Correct',wrong:a=>`Not quite. The answer is ${a}`,frqLead:'Write your answer in the box first, then open the rubric and check each point. The exam is typed, but there is no compiler to catch mistakes, so practise writing code that is right without one.',yours:'Your answer',ph:'Write your Java code here. It is saved on this computer automatically.',rub:'Scoring rubric (open after writing) · now',pts:'pts',sol:'Sample solution',frqG:'FRQ practice',start:'Start',tools:'Tools',home:'Overview and code tracer',words:'Glossary',wsearch:'Search in English or Chinese',wth:'Meaning',reset:'Clear all saved answers',resetQ:'Clear everything? Press again',title:'International CS Classroom',fullBtn:'View full program',fullHint:'Above is a short excerpt. The full program compiles and runs as is; you can drag and resize its window.',fullTitle:'Full program'}};
 const t=k=>UI[lang][k];
 const CE={zh:'編譯錯誤',en:'Compile-time error'};
 
@@ -355,374 +380,8 @@ $('trNext').addEventListener('click',()=>{si++;drawTr()});
 $('trPrev').addEventListener('click',()=>{si--;drawTr()});
 $('trReset').addEventListener('click',()=>{si=0;drawTr()});
 
-/* ---------- 單元內容 units ---------- */
-const U=[
-{id:'ap-unit-1',t:'Using Objects and Methods',zh:'使用物件與方法',w:'15–25%',
-lessons:[
-{h:{zh:'基本型別 vs. 參考型別',en:'Primitive vs. reference types'},
-p:{zh:'<code>int</code>、<code>double</code>、<code>boolean</code> 是基本型別（primitive），變數裡直接存值。<code>String</code> 和所有用 <code>new</code> 建出來的東西都是物件，變數裡存的是參考。參考型別的變數可以是 <code>null</code>，表示目前沒有指向任何物件。',
-en:'<code>int</code>, <code>double</code> and <code>boolean</code> are primitive types: the variable holds the value itself. A <code>String</code>, and anything created with <code>new</code>, is an object, and the variable holds a reference to it. A reference variable can be <code>null</code>, meaning it points to no object.'},
-code:{zh:`int age = 17;            // 直接存 17
-double gpa = 3.8;
-boolean done = false;
-String name = "Mei";       // name 指向一個 String 物件
-String nothing = null;     // 沒有指向任何物件`,en:`int age = 17;            // holds 17 directly
-double gpa = 3.8;
-boolean done = false;
-String name = "Mei";       // name refers to a String object
-String nothing = null;     // refers to no object`}},
-{h:{zh:'整數除法與轉型',en:'Integer division and casting'},
-p:{zh:'兩個 <code>int</code> 相除，結果還是 <code>int</code>，小數直接<b>捨去</b>（不是四捨五入）。只要其中一邊是 <code>double</code>，結果才會是 <code>double</code>。<code>%</code> 取餘數，常用來判斷奇偶或取個位數。',
-en:'Dividing two <code>int</code>s gives an <code>int</code>: the fractional part is <b>truncated</b>, not rounded. The result is a <code>double</code> only if at least one side is a <code>double</code>. <code>%</code> gives the remainder, handy for checking odd/even or getting the last digit.'},
-code:{zh:`7 / 2           // 3
-7.0 / 2         // 3.5
-(double) 7 / 2  // 3.5，先轉型再除
-(double) (7 / 2)// 3.0，先整數除完才轉
-(int) 3.99      // 3，直接截掉
-(int) (x + 0.5) // 正數四捨五入的寫法
-17 % 5          // 2`,en:`7 / 2           // 3
-7.0 / 2         // 3.5
-(double) 7 / 2  // 3.5, cast first, then divide
-(double) (7 / 2)// 3.0, integer division happens first
-(int) 3.99      // 3, truncated
-(int) (x + 0.5) // rounding a positive number
-17 % 5          // 2`}},
-{h:{zh:'String 的常用方法',en:'Common String methods'},
-p:{zh:'String 的索引從 0 開始。<code>substring(a, b)</code> 取第 a 個到第 b−1 個字元（<b>不包含 b</b>）。String 是 immutable（不可變），<code>toUpperCase()</code> 這類方法會回傳一個新字串，原本的字串不會變。',
-en:'String indexes start at 0. <code>substring(a, b)</code> returns characters a through b−1 (<b>b is not included</b>). Strings are immutable: methods such as <code>toUpperCase()</code> return a new string and leave the original unchanged.'},
-code:{zh:`String s = "computer";
-s.length()          // 8
-s.substring(3, 6)   // "put"
-s.substring(3)      // "puter"
-s.indexOf("ut")     // 4，找不到回傳 -1
-s.equals("Computer")// false，大小寫有差
-s.compareTo("cat")  // 正數，"co" 排在 "ca" 後面
-s.toUpperCase();    // 回傳 "COMPUTER"，但 s 本身沒變`,en:`String s = "computer";
-s.length()          // 8
-s.substring(3, 6)   // "put"
-s.substring(3)      // "puter"
-s.indexOf("ut")     // 4, or -1 if not found
-s.equals("Computer")// false, case matters
-s.compareTo("cat")  // positive, "co" comes after "ca"
-s.toUpperCase();    // returns "COMPUTER", s itself is unchanged`}},
-{h:{zh:'Math 類別與亂數',en:'The Math class and random numbers'},
-p:{zh:'<code>Math</code> 的方法都是 static，直接用類別名稱呼叫。<code>Math.random()</code> 回傳 0.0 以上、1.0 以下的 double。要產生 min 到 max 的整數，公式背下來。',
-en:'All <code>Math</code> methods are static, so you call them on the class name. <code>Math.random()</code> returns a double from 0.0 up to, but not including, 1.0. Memorise the formula for a random integer from min to max.'},
-code:{zh:`Math.abs(-4)        // 4
-Math.pow(2, 10)     // 1024.0（回傳 double）
-Math.sqrt(16)       // 4.0
-// 產生 min 到 max（含）的整數：
-int r = (int) (Math.random() * (max - min + 1)) + min;
-// 擲骰子 1~6：
-int die = (int) (Math.random() * 6) + 1;`,en:`Math.abs(-4)        // 4
-Math.pow(2, 10)     // 1024.0 (returns a double)
-Math.sqrt(16)       // 4.0
-// random integer from min to max (inclusive):
-int r = (int) (Math.random() * (max - min + 1)) + min;
-// roll a die, 1 to 6:
-int die = (int) (Math.random() * 6) + 1;`}}],
-trap:{zh:['Python 的 <code>7 / 2</code> 是 3.5，Java 是 3。這是從 Python 轉過來最常錯的地方。','C++ 寫 <code>string</code>（小寫），Java 是 <code>String</code>（大寫 S），因為它是一個類別。','字串和數字相加由左往右算：<code>1 + 2 + "A"</code> 是 <code>"3A"</code>，<code>"A" + 1 + 2</code> 是 <code>"A12"</code>。','比較字串內容一定要用 <code>.equals()</code>，不能用 <code>==</code>（C++ 和 Python 可以，Java 不行）。'],
-en:['In Python <code>7 / 2</code> is 3.5; in Java it is 3. This is the most common slip for students coming from Python.','C++ writes <code>string</code> in lower case; Java uses <code>String</code> with a capital S because it is a class.','Mixing strings and numbers is evaluated left to right: <code>1 + 2 + "A"</code> is <code>"3A"</code>, but <code>"A" + 1 + 2</code> is <code>"A12"</code>.','Always compare string contents with <code>.equals()</code>, never <code>==</code>. That works in C++ and Python, but not in Java.']},
-qs:[
-{q:{zh:'執行後 y 的值是多少？',en:'What is the value of y?'},code:'double y = 7 / 2;',o:['3.5','3.0','3',CE],a:1,why:{zh:'右邊是 int / int，先算出 3，再存進 double 變成 3.0。要得到 3.5 必須寫 7.0 / 2 或 (double) 7 / 2。',en:'The right side is int / int, which gives 3; storing it in a double makes it 3.0. To get 3.5 write 7.0 / 2 or (double) 7 / 2.'}},
-{q:{zh:'下面這行會印出什麼？',en:'What does this print?'},code:'System.out.println("computer".substring(3, 6));',o:['"mpu"','"put"','"pute"','"uter"'],a:1,why:{zh:'c=0, o=1, m=2, p=3, u=4, t=5。substring(3, 6) 取 3、4、5，所以是 "put"，不包含第 6 個字元。',en:'c=0, o=1, m=2, p=3, u=4, t=5. substring(3, 6) takes indexes 3, 4 and 5, giving "put"; index 6 is not included.'}},
-{q:{zh:'執行後會印出什麼？',en:'What is printed?'},code:`String a = "hi";
-a.toUpperCase();
-System.out.println(a);`,o:['HI','hi','Hi','null'],a:1,why:{zh:'String 不可變。toUpperCase() 回傳一個新字串，但這裡沒有存起來，所以 a 還是 "hi"。要寫 a = a.toUpperCase(); 才會改到。',en:'Strings are immutable. toUpperCase() returns a new string, but it is never stored, so a is still "hi". You would need a = a.toUpperCase();'}},
-{q:{zh:'哪個運算式會產生 1 到 6（含）之間的隨機整數？',en:'Which expression produces a random integer from 1 to 6 inclusive?'},o:['(int) Math.random() * 6 + 1','(int) (Math.random() * 6) + 1','(int) (Math.random() * 7)','(int) (Math.random() * 5) + 1'],a:1,why:{zh:'A 先把 Math.random() 轉成 int，結果永遠是 0，最後得到 1。B 是 0~5 再加 1，正確。C 是 0~6。D 是 1~5。',en:'A casts Math.random() to int first, which is always 0, so the result is always 1. B gives 0 to 5, plus 1: correct. C gives 0 to 6. D gives 1 to 5.'}},
-{q:{zh:'執行後會印出什麼？',en:'What is printed?'},code:'System.out.println(1 + 2 + "AP" + 1 + 2);',o:['3AP3','12AP12','3AP12',CE],a:2,why:{zh:'由左往右算：1 + 2 = 3（數字相加），3 + "AP" = "3AP"，之後都是字串串接，得到 "3AP1"、"3AP12"。',en:'Left to right: 1 + 2 = 3 (numeric addition), 3 + "AP" = "3AP", and from then on it is string concatenation: "3AP1", then "3AP12".'}},
-{q:{zh:'執行後 n 的值是多少？',en:'What is the value of n?'},code:'int n = (int) 3.99 + 17 % 5;',o:['5','6','4','3'],a:0,why:{zh:'(int) 3.99 直接截掉小數得到 3；17 % 5 = 2；3 + 2 = 5。',en:'(int) 3.99 truncates to 3; 17 % 5 is 2; 3 + 2 = 5.'}}]},
-
-{id:'ap-unit-2',t:'Selection and Iteration',zh:'條件判斷與迴圈',w:'25–35%',
-lessons:[
-{h:{zh:'boolean 運算與短路求值',en:'Boolean logic and short-circuit evaluation'},
-p:{zh:'<code>&&</code>（且）、<code>||</code>（或）、<code>!</code>（非）。Java 會<b>短路求值</b>（short-circuit）：<code>&&</code> 左邊是 false 就不看右邊，<code>||</code> 左邊是 true 就不看右邊。這常用來避免除以零或 null 錯誤。De Morgan 定律一定會考。',
-en:'<code>&&</code> (and), <code>||</code> (or), <code>!</code> (not). Java uses <b>short-circuit evaluation</b>: if the left side of <code>&&</code> is false, or the left side of <code>||</code> is true, the right side is never evaluated. This is often used to avoid dividing by zero or calling a method on null. De Morgan’s laws are always tested.'},
-code:{zh:`if (x != 0 && 10 / x > 2)  // x 是 0 時，右邊不會執行，不會錯
-!(a && b)  等價於  !a || !b
-!(a || b)  等價於  !a && !b
-!(x > 5)   等價於  x <= 5`,en:`if (x != 0 && 10 / x > 2)  // if x is 0, the right side never runs
-!(a && b)  is equivalent to  !a || !b
-!(a || b)  is equivalent to  !a && !b
-!(x > 5)   is equivalent to  x <= 5`}},
-{h:{zh:'if / else if / else',en:'if / else if / else'},
-p:{zh:'由上往下檢查，<b>只會執行第一個成立的區塊</b>。如果是好幾個獨立的 <code>if</code>，每個都會檢查，這兩種寫法的差別很常考。',
-en:'Conditions are checked top to bottom and <b>only the first true branch runs</b>. A series of separate <code>if</code> statements, by contrast, checks every one. The difference between the two is a common question.'},
-code:{zh:`if (score >= 90)      grade = "A";
-else if (score >= 80) grade = "B";   // 只有在 < 90 時才會檢查
-else                  grade = "C";`,en:`if (score >= 90)      grade = "A";
-else if (score >= 80) grade = "B";   // only checked when score < 90
-else                  grade = "C";`}},
-{h:{zh:'while 與 for 迴圈',en:'while and for loops'},
-p:{zh:'追蹤迴圈最穩的方法是畫<b>追蹤表</b>（trace table），每跑一圈記一列。考試沒有編譯器，選擇題很多都要靠你手動追蹤。',
-en:'The most reliable way to trace a loop is a <b>trace table</b>: one row per iteration. There is no compiler in the exam, so many multiple-choice questions come down to tracing by hand.'},
-code:{zh:`int n = 20, c = 0;
-while (n > 1) {
-    n /= 2;     // 20 → 10 → 5 → 2 → 1
-    c++;
-}
-// c = 4
-
-for (int i = 0; i < 10; i += 3) { ... }  // i = 0, 3, 6, 9，跑 4 次`,en:`int n = 20, c = 0;
-while (n > 1) {
-    n /= 2;     // 20 → 10 → 5 → 2 → 1
-    c++;
-}
-// c = 4
-
-for (int i = 0; i < 10; i += 3) { ... }  // i = 0, 3, 6, 9: runs 4 times`}},
-{h:{zh:'巢狀迴圈與字串走訪',en:'Nested loops and traversing strings'},
-p:{zh:'走訪字串通常用 <code>substring(i, i + 1)</code> 一次取一個字元。巢狀迴圈要算「內圈總共跑幾次」，題目很愛考。',
-en:'To traverse a string, take one character at a time with <code>substring(i, i + 1)</code>. With nested loops, questions often ask how many times the inner body runs in total.'},
-code:{zh:`String w = "banana";
-int count = 0;
-for (int i = 0; i < w.length(); i++) {
-    if (w.substring(i, i + 1).equals("a")) count++;
-}
-// count = 3
-
-for (int i = 1; i <= 3; i++)
-    for (int j = i; j <= 3; j++)
-        System.out.print("*");   // 3 + 2 + 1 = 6 顆`,en:`String w = "banana";
-int count = 0;
-for (int i = 0; i < w.length(); i++) {
-    if (w.substring(i, i + 1).equals("a")) count++;
-}
-// count = 3
-
-for (int i = 1; i <= 3; i++)
-    for (int j = i; j <= 3; j++)
-        System.out.print("*");   // 3 + 2 + 1 = 6 stars`}}],
-trap:{zh:['Off-by-one：<code>i &lt; s.length()</code> 和 <code>i &lt;= s.length()</code> 差一圈，後者會跑出 StringIndexOutOfBoundsException。','<code>if (x = 5)</code> 在 Java 會編譯錯誤（C++ 會過），因為 Java 的條件一定要是 boolean。','<code>else</code> 跟著最近的 <code>if</code>，考題常故意用縮排誤導你。'],
-en:['Off-by-one: <code>i &lt; s.length()</code> and <code>i &lt;= s.length()</code> differ by one iteration, and the second throws StringIndexOutOfBoundsException.','<code>if (x = 5)</code> does not compile in Java (it does in C++), because a Java condition must be a boolean.','An <code>else</code> belongs to the nearest <code>if</code>. Questions often use misleading indentation.']},
-qs:[
-{q:{zh:'這個迴圈的主體會執行幾次？',en:'How many times does the loop body run?'},code:'for (int i = 0; i < 10; i += 3) { ... }',o:['3','4','10',{zh:'無限次',en:'Forever'}],a:1,why:{zh:'i = 0, 3, 6, 9 都小於 10，到 12 才停，所以是 4 次。',en:'i = 0, 3, 6 and 9 are all less than 10; it stops at 12. That is 4 times.'}},
-{q:{zh:'x 是 0 時，執行這段會發生什麼？',en:'What happens when x is 0?'},code:`if (x != 0 && 10 / x > 2)
-    System.out.println("yes");
-else
-    System.out.println("no");`,o:[{zh:'印出 yes',en:'Prints yes'},{zh:'印出 no',en:'Prints no'},'ArithmeticException',CE],a:1,why:{zh:'x != 0 是 false，&& 短路，右邊的 10 / x 不會執行，所以不會除以零，直接走 else。',en:'x != 0 is false, so && short-circuits and 10 / x never runs. There is no division by zero and the else branch runs.'}},
-{q:{zh:'哪個運算式和 !(a && b) 等價？',en:'Which expression is equivalent to !(a && b)?'},o:['!a && !b','!a || !b','a || b','!a || b'],a:1,why:{zh:'De Morgan 定律：!(a && b) 等於 !a || !b。把 && 換成 ||，每一項都加上 !。',en:'De Morgan’s law: !(a && b) equals !a || !b. Swap && for || and negate each part.'}},
-{q:{zh:'會印出幾個 *？',en:'How many * are printed?'},code:`for (int i = 1; i <= 3; i++)
-    for (int j = i; j <= 3; j++)
-        System.out.print("*");`,o:['9','6','3','4'],a:1,why:{zh:'i = 1 時 j 跑 1~3 共 3 次；i = 2 時 2 次；i = 3 時 1 次。3 + 2 + 1 = 6。',en:'When i = 1, j runs 1 to 3: 3 times. When i = 2: 2 times. When i = 3: once. 3 + 2 + 1 = 6.'}},
-{q:{zh:'執行後 c 的值是多少？',en:'What is the value of c afterwards?'},code:`int n = 20, c = 0;
-while (n > 1) {
-    n /= 2;
-    c++;
-}`,o:['3','4','5','10'],a:1,why:{zh:'n 依序變成 10, 5, 2, 1（5 / 2 是整數除法，得 2），每次 c 加 1，總共 4 次。n = 1 時條件不成立就停了。',en:'n becomes 10, 5, 2, 1 (5 / 2 is integer division, giving 2), and c goes up each time: 4 in total. The loop stops when n is 1.'}},
-{q:{zh:'s 是一個 String。哪個寫法能正確判斷 s 的內容是不是 "yes"？',en:'s is a String. Which correctly checks whether s contains "yes"?'},o:['s == "yes"','s.equals("yes")','s = "yes"','s.compareTo("yes") == true'],a:1,why:{zh:'== 比較的是兩個參考是不是指向同一個物件，不是內容。比較內容用 equals。D 會編譯錯誤，因為 compareTo 回傳的是 int。',en:'== checks whether two references point to the same object, not the contents. Use equals for contents. D does not compile, because compareTo returns an int.'}}]},
-
-{id:'ap-unit-3',t:'Class Creation',zh:'設計類別',w:'10–18%',
-lessons:[
-{h:{zh:'一個類別的標準結構',en:'The standard shape of a class'},
-p:{zh:'AP 要的寫法：instance variables 一律 <code>private</code>（封裝，encapsulation），constructor 和 methods 是 <code>public</code>。constructor 名稱和類別一樣，而且<b>沒有回傳型別</b>（連 void 都不寫）。FRQ 的 Class Design 題就是要你從頭寫出這種類別。',
-en:'What AP expects: instance variables are always <code>private</code> (encapsulation); constructors and methods are <code>public</code>. A constructor has the same name as the class and <b>no return type</b>, not even void. The Class Design FRQ asks you to write exactly this kind of class from scratch.'},
-code:{zh:`public class Student {
-    private String name;      // instance variables
-    private int score;
-
-    public Student(String n) { // constructor
-        name = n;
-        score = 0;
-    }
-
-    public int getScore() { return score; }       // accessor
-    public void addPoints(int p) { score += p; }  // mutator
-    public String toString() { return name + ": " + score; }
-}`,en:`public class Student {
-    private String name;      // instance variables
-    private int score;
-
-    public Student(String n) { // constructor
-        name = n;
-        score = 0;
-    }
-
-    public int getScore() { return score; }       // accessor
-    public void addPoints(int p) { score += p; }  // mutator
-    public String toString() { return name + ": " + score; }
-}`}},
-{h:{zh:'this 與變數遮蔽',en:'this and shadowing'},
-p:{zh:'參數名稱和 instance variable 一樣時，參數會「遮住」instance variable（shadowing）。這時要用 <code>this.name</code> 指物件自己的變數。',
-en:'When a parameter has the same name as an instance variable, the parameter hides it (shadowing). Use <code>this.name</code> to refer to the object’s own variable.'},
-code:{zh:`public Student(String name) {
-    name = name;       // 錯！兩邊都是參數，instance variable 還是 null
-    this.name = name;  // 對
-}`,en:`public Student(String name) {
-    name = name;       // wrong: both sides are the parameter, the field stays null
-    this.name = name;  // right
-}`}},
-{h:{zh:'static：屬於類別，不屬於物件',en:'static: belongs to the class, not an object'},
-p:{zh:'<code>static</code> 變數由所有物件共用，只有一份。常見用法是計算總共建了幾個物件。static 方法裡不能直接用 instance variables，因為它不屬於任何一個物件。',
-en:'A <code>static</code> variable is shared by every object; there is only one copy. A common use is counting how many objects have been created. A static method cannot use instance variables directly, because it does not belong to any one object.'},
-code:{zh:`public class Ticket {
-    private static int count = 0;  // 全部 Ticket 共用
-    private int id;
-    public Ticket() {
-        count++;
-        id = count;    // 第一張 id 1，第二張 id 2 ...
-    }
-    public static int getCount() { return count; }
-}`,en:`public class Ticket {
-    private static int count = 0;  // shared by all Tickets
-    private int id;
-    public Ticket() {
-        count++;
-        id = count;    // first ticket gets id 1, second id 2 ...
-    }
-    public static int getCount() { return count; }
-}`}},
-{h:{zh:'參考、null 與 aliasing',en:'References, null and aliasing'},
-p:{zh:'物件變數存的是參考。<code>q = p</code> 不會複製物件，只是讓兩個變數指向同一個。對 <code>null</code> 呼叫方法會丟出 NullPointerException。不確定的話，回到總覽頁用追蹤器看一次。',
-en:'Object variables hold references. <code>q = p</code> does not copy the object; both variables now point to the same one. Calling a method on <code>null</code> throws a NullPointerException. If this is unclear, run the tracer on the overview page.'},
-code:{zh:`Point p = new Point(1, 2);
-Point q = p;        // 同一個物件
-q.setX(5);
-p.getX();           // 5
-
-Point r = null;
-r.getX();           // NullPointerException`,en:`Point p = new Point(1, 2);
-Point q = p;        // same object
-q.setX(5);
-p.getX();           // 5
-
-Point r = null;
-r.getX();           // NullPointerException`}}],
-trap:{zh:['新版考試<b>不考繼承</b>（<code>extends</code>、<code>super</code>、多型），但舊考古題還有，練舊題時可以跳過。','Constructor 寫了 <code>void</code> 就會變成一般方法，不再是 constructor。','FRQ 裡 instance variable 沒寫 <code>private</code> 會被扣分。','方法有宣告回傳型別，每條執行路徑都要有 <code>return</code>。'],
-en:['The revised exam <b>does not test inheritance</b> (<code>extends</code>, <code>super</code>, polymorphism), but older past papers do; skip those questions.','Adding <code>void</code> to a constructor turns it into an ordinary method.','In an FRQ, instance variables that are not <code>private</code> lose points.','If a method declares a return type, every path through it must <code>return</code> a value.']},
-qs:[
-{q:{zh:'下列哪個是 Dog 類別合法的 constructor 宣告？',en:'Which is a valid constructor header for a class named Dog?'},o:['public void Dog(String name)','public Dog(String name)','public dog(String name)','public static Dog(String name)'],a:1,why:{zh:'constructor 名稱必須和類別名稱完全一樣（大小寫也要一樣），而且沒有回傳型別。A 寫了 void，變成一般方法。',en:'A constructor must have exactly the class name, including case, and no return type. A has void, which makes it an ordinary method.'}},
-{q:{zh:'執行 new Cat("Mimi") 之後，這個物件的 name 是什麼？',en:'After new Cat("Mimi"), what is the object’s name?'},code:`public class Cat {
-    private String name;
-    public Cat(String name) {
-        name = name;
-    }
-}`,o:['"Mimi"','null','""',CE],a:1,why:{zh:'兩個 name 都是參數（參數遮住了 instance variable），等於是自己指定給自己。instance variable 維持預設值 null。應該寫 this.name = name;',en:'Both names refer to the parameter, which shadows the instance variable, so it assigns the parameter to itself. The instance variable keeps its default, null. It should be this.name = name;'}},
-{q:{zh:'另一個類別寫 Student s = new Student("Ann"); s.score = 100; 會發生什麼？（score 宣告為 private）',en:'Another class runs Student s = new Student("Ann"); s.score = 100; What happens? (score is private)'},o:[{zh:'score 變成 100',en:'score becomes 100'},CE,{zh:'執行時錯誤',en:'Run-time error'},{zh:'score 不變，但不會報錯',en:'score is unchanged, no error'}],a:1,why:{zh:'private 只能在同一個類別內存取，其他類別直接存取 s.score 在編譯時就會出錯。應該透過 public 方法來改。',en:'private members are accessible only inside their own class, so s.score from another class fails to compile. Change it through a public method instead.'}},
-{q:{zh:'執行三次 new Ticket() 之後，Ticket.getCount() 回傳多少？（用講解裡的 Ticket 類別）',en:'After new Ticket() is called three times, what does Ticket.getCount() return? (Use the Ticket class from the lesson.)'},o:['1','3','0',{zh:'每個物件不一樣',en:'Different for each object'}],a:1,why:{zh:'count 是 static，所有 Ticket 物件共用同一份。每次 constructor 執行時加 1，三次後是 3。',en:'count is static, so every Ticket shares one copy. Each constructor call adds 1, so after three it is 3.'}},
-{q:{zh:'執行後 p.getX() 回傳多少？',en:'What does p.getX() return?'},code:`Point p = new Point(1, 2);
-Point q = p;
-q.setX(5);
-q = new Point(9, 9);`,o:['1','5','9',CE],a:1,why:{zh:'q = p 讓兩者指向同一個物件，setX(5) 改到的就是 p 的物件。最後一行讓 q 指向新物件，但不影響 p。所以 p.getX() 是 5。',en:'q = p makes both point to the same object, so setX(5) changes p’s object. The last line points q at a new object without affecting p. So p.getX() is 5.'}},
-{q:{zh:'呼叫 change(n) 後，main 裡的 n 是多少？',en:'After change(n), what is n in main?'},code:`public static void change(int x) {
-    x = x * 2;
-}
-// main:
-int n = 4;
-change(n);`,o:['4','8','0',CE],a:0,why:{zh:'Java 傳值。x 只是 n 的複本，改 x 不會影響 n。',en:'Java passes by value. x is a copy of n, so changing x does not affect n.'}}]},
-
-{id:'ap-unit-4',t:'Data Collections',zh:'陣列、ArrayList 與二維陣列',w:'30–40%',
-lessons:[
-{h:{zh:'陣列：長度固定',en:'Arrays: fixed length'},
-p:{zh:'建立後長度就不能改。沒有指定值時會給預設值：數字是 0，boolean 是 false，物件是 <code>null</code>。合法索引是 0 到 length−1。不需要用到索引時，可以用 for-each（enhanced for）。',
-en:'An array’s length cannot change after it is created. Elements get default values: 0 for numbers, false for boolean, <code>null</code> for objects. Valid indexes run from 0 to length−1. When you don’t need the index, use a for-each (enhanced for) loop.'},
-code:{zh:`int[] a = new int[5];          // {0, 0, 0, 0, 0}
-int[] b = {3, 1, 4, 1, 5};
-b.length          // 5（陣列的 length 沒有括號）
-b[5]              // ArrayIndexOutOfBoundsException
-
-for (int v : b) sum += v;      // for-each，改 v 不會改到陣列`,en:`int[] a = new int[5];          // {0, 0, 0, 0, 0}
-int[] b = {3, 1, 4, 1, 5};
-b.length          // 5 (no parentheses for arrays)
-b[5]              // ArrayIndexOutOfBoundsException
-
-for (int v : b) sum += v;      // for-each; changing v does not change the array`}},
-{h:{zh:'ArrayList：長度可變',en:'ArrayList: variable length'},
-p:{zh:'<code>ArrayList&lt;Integer&gt;</code> 只能放物件，所以 int 要用包裝類別 <code>Integer</code>（Java 會自動轉換，叫 autoboxing）。<code>add(i, x)</code> 是插入，後面的元素都往後移一格；<code>set</code> 是取代；<code>remove(i)</code> 會回傳被刪掉的元素。',
-en:'An <code>ArrayList&lt;Integer&gt;</code> holds objects only, so ints go in as the wrapper class <code>Integer</code>; Java converts automatically (autoboxing). <code>add(i, x)</code> inserts and shifts later elements right; <code>set</code> replaces; <code>remove(i)</code> returns the removed element.'},
-code:{zh:`ArrayList<Integer> list = new ArrayList<Integer>();
-list.add(10); list.add(20); list.add(30);  // [10, 20, 30]
-list.add(1, 15);      // [10, 15, 20, 30]  插入
-list.set(2, 99);      // [10, 15, 99, 30]  取代
-list.remove(0);       // [15, 99, 30]，回傳 10
-list.size()           // 3`,en:`ArrayList<Integer> list = new ArrayList<Integer>();
-list.add(10); list.add(20); list.add(30);  // [10, 20, 30]
-list.add(1, 15);      // [10, 15, 20, 30]  insert
-list.set(2, 99);      // [10, 15, 99, 30]  replace
-list.remove(0);       // [15, 99, 30], returns 10
-list.size()           // 3`}},
-{h:{zh:'邊走訪邊刪除：要倒著走',en:'Removing while traversing: go backwards'},
-p:{zh:'從前往後刪除時，刪掉一個元素後，後面的元素會往前補，下一圈 i++ 就會跳過一個。這是 FRQ 和選擇題的經典陷阱。倒著走就不會有這個問題。',
-en:'When you remove going forwards, the later elements shift left, and the next i++ skips one. This is a classic FRQ and multiple-choice trap. Traversing backwards avoids it.'},
-code:{zh:`// 錯誤：會漏刪
-for (int i = 0; i < list.size(); i++)
-    if (list.get(i) % 2 == 0) list.remove(i);
-
-// 正確：倒著走
-for (int i = list.size() - 1; i >= 0; i--)
-    if (list.get(i) % 2 == 0) list.remove(i);`,en:`// wrong: skips elements
-for (int i = 0; i < list.size(); i++)
-    if (list.get(i) % 2 == 0) list.remove(i);
-
-// right: go backwards
-for (int i = list.size() - 1; i >= 0; i--)
-    if (list.get(i) % 2 == 0) list.remove(i);`}},
-{h:{zh:'二維陣列',en:'2D arrays'},
-p:{zh:'<code>m.length</code> 是列數（rows），<code>m[0].length</code> 是行數（columns）。標準走訪是 row-major：外圈跑列，內圈跑行。',
-en:'<code>m.length</code> is the number of rows and <code>m[0].length</code> the number of columns. The standard traversal is row-major: the outer loop goes over rows, the inner loop over columns.'},
-code:{zh:`int[][] m = { {1, 2, 3},
-              {4, 5, 6} };
-m.length      // 2 列
-m[0].length   // 3 行
-m[1][2]       // 6
-
-for (int r = 0; r < m.length; r++)
-    for (int c = 0; c < m[0].length; c++)
-        sum += m[r][c];`,en:`int[][] m = { {1, 2, 3},
-              {4, 5, 6} };
-m.length      // 2 rows
-m[0].length   // 3 columns
-m[1][2]       // 6
-
-for (int r = 0; r < m.length; r++)
-    for (int c = 0; c < m[0].length; c++)
-        sum += m[r][c];`}},
-{h:{zh:'常見演算法與讀檔',en:'Standard algorithms and reading files'},
-p:{zh:'要會手動追蹤 linear search、selection sort、insertion sort，以及找最大值、平均、計數這類標準演算法。新版還加入用 <code>Scanner</code> 讀文字檔、處理資料集。',
-en:'You should be able to trace linear search, selection sort and insertion sort by hand, along with standard algorithms such as finding a maximum, an average or a count. The revised course also adds reading text files with <code>Scanner</code> and working with data sets.'},
-code:{zh:`import java.io.File;
-import java.util.Scanner;
-
-Scanner sc = new Scanner(new File("scores.txt"));
-while (sc.hasNext()) {
-    int v = sc.nextInt();
-    // 處理 v
-}
-sc.close();`,en:`import java.io.File;
-import java.util.Scanner;
-
-Scanner sc = new Scanner(new File("scores.txt"));
-while (sc.hasNext()) {
-    int v = sc.nextInt();
-    // process v
-}
-sc.close();`}}],
-trap:{zh:['長度三種寫法要分清楚：陣列 <code>arr.length</code>、字串 <code>s.length()</code>、ArrayList <code>list.size()</code>。','Python 的 list 可以用負數索引，Java 不行，<code>arr[-1]</code> 會直接出錯。','<code>ArrayList&lt;int&gt;</code> 會編譯錯誤，要寫 <code>ArrayList&lt;Integer&gt;</code>。','<code>list.remove(1)</code> 是刪掉索引 1 的元素，不是刪掉數值 1。'],
-en:['Three ways to get a length: arrays use <code>arr.length</code>, strings <code>s.length()</code>, ArrayLists <code>list.size()</code>.','Python lists accept negative indexes; Java does not, and <code>arr[-1]</code> throws an exception.','<code>ArrayList&lt;int&gt;</code> does not compile; write <code>ArrayList&lt;Integer&gt;</code>.','<code>list.remove(1)</code> removes the element at index 1, not the value 1.']},
-qs:[
-{q:{zh:'執行後 list 是什麼？',en:'What is list afterwards?'},code:{zh:`// list 一開始是 [2, 4, 4, 5]
-for (int i = 0; i < list.size(); i++)
-    if (list.get(i) % 2 == 0)
-        list.remove(i);`,en:`// list starts as [2, 4, 4, 5]
-for (int i = 0; i < list.size(); i++)
-    if (list.get(i) % 2 == 0)
-        list.remove(i);`},o:['[5]','[4, 5]','[4, 4, 5]','IndexOutOfBoundsException'],a:1,why:{zh:'i=0：刪掉 2，變 [4,4,5]；i=1：get(1) 是第二個 4，刪掉，變 [4,5]；i=2：size 是 2，迴圈結束。第一個 4 被跳過了。',en:'i=0: remove 2, giving [4,4,5]. i=1: get(1) is the second 4, removed, giving [4,5]. i=2: size is 2, so the loop ends. The first 4 was skipped.'}},
-{q:{zh:'執行後 list 是什麼？',en:'What is list afterwards?'},code:{zh:`// list 一開始是 [10, 20, 30]
-list.add(1, 15);
-list.set(2, 99);`,en:`// list starts as [10, 20, 30]
-list.add(1, 15);
-list.set(2, 99);`},o:['[10, 15, 99, 30]','[10, 99, 20, 30]','[15, 99, 30]','[10, 15, 20, 99]'],a:0,why:{zh:'add(1, 15) 插入：[10, 15, 20, 30]。set(2, 99) 把索引 2 的 20 換掉：[10, 15, 99, 30]。',en:'add(1, 15) inserts: [10, 15, 20, 30]. set(2, 99) replaces the 20 at index 2: [10, 15, 99, 30].'}},
-{q:{zh:'執行後 names[1] 是什麼？',en:'What is names[1]?'},code:`String[] names = new String[3];
-names[0] = "Lin";`,o:['""','"Lin"','null',CE],a:2,why:{zh:'物件陣列的預設值是 null。只有 names[0] 被指定了值。',en:'Elements of an object array default to null. Only names[0] was assigned.'}},
-{q:{zh:'執行後 m.length 和 m[0].length 分別是多少？',en:'What are m.length and m[0].length?'},code:'int[][] m = new int[3][4];',o:[{zh:'3 和 4',en:'3 and 4'},{zh:'4 和 3',en:'4 and 3'},{zh:'12 和 4',en:'12 and 4'},{zh:'3 和 3',en:'3 and 3'}],a:0,why:{zh:'new int[列][行]。m.length 是列數 3，m[0].length 是第 0 列有幾個元素，也就是 4。',en:'new int[rows][columns]. m.length is the number of rows, 3; m[0].length is the length of row 0, which is 4.'}},
-{q:{zh:'這段程式最後回傳什麼？',en:'What does this code return?'},code:`int[] arr = {3, 8, 2, 8};
-int idx = -1;
-for (int i = 0; i < arr.length; i++)
-    if (arr[i] == 8) idx = i;
-return idx;`,o:['1','3','-1','8'],a:1,why:{zh:'找到 8 時沒有 break，所以會繼續跑下去，idx 會被最後一個 8 的位置覆蓋，最後是 3。要找第一個就要找到時直接 return i。',en:'Nothing stops the loop when an 8 is found, so idx is overwritten by the position of the last 8: 3. To find the first one, return i as soon as it matches.'}},
-{q:{zh:'執行後陣列 a 是什麼？',en:'What is array a afterwards?'},code:`int[] a = {1, 2, 3};
-for (int v : a)
-    v = v * 10;`,o:['{10, 20, 30}','{1, 2, 3}','{0, 0, 0}',CE],a:1,why:{zh:'for-each 的 v 只是每個元素的複本，改 v 不會改到陣列。要改陣列就要用一般 for 迴圈和 a[i]。',en:'In a for-each loop v is a copy of each element, so changing v leaves the array alone. To change the array, use an indexed for loop and a[i].'}}]}];
+/* ---------- 單元內容在 ap-content.js 與 ap-content-34.js ---------- */
+const U=window.AP_UNITS;
 
 /* ---------- 儲存 storage ---------- */
 const KEY='apcsa-course-v1';
@@ -733,19 +392,52 @@ const stat=u=>{const ids=u.qs.map((q,i)=>u.id+'-'+i),done=ids.filter(i=>i in S.a
 
 /* ---------- 側邊目錄與首頁 sidebar & home ---------- */
 let navG=[],navH='';
+const openG=new Set();   // 使用者手動展開的單元
 function drawSide(){
-  $('side').innerHTML=navG.map(g=>{const s=g.u&&stat(g.u);return`<h5><span>${T(g.g)}</span>${s?`<small>${s.ok}/${s.n}</small>`:''}</h5>`+g.items.map(p=>`<a href="#${p.h}"${p.h===navH?' aria-current="page"':''}>${T(p.t)}</a>`).join('')}).join('');
+  const item=p=>`<a href="#${p.h}"${p.h===navH?' aria-current="page"':''}>${p.n?`<b>${p.n}</b>`:''}<span>${T(p.t)}</span></a>`;
+  $('side').innerHTML=navG.map((g,gi)=>{
+    if(!g.u)return`<h5><span>${T(g.g)}</span></h5>`+g.items.map(item).join('');
+    const s=stat(g.u),open=openG.has(gi)||g.items.some(p=>p.h===navH);
+    return`<details data-g="${gi}"${open?' open':''}><summary><span>${T(g.g)}</span><small>${s.ok}/${s.n}</small></summary>${g.items.map(item).join('')}</details>`}).join('');
   $('side').querySelector('[aria-current]')?.scrollIntoView({block:'nearest'});
 }
+$('side').addEventListener('toggle',e=>{const g=+e.target.dataset.g;if(e.target.open)openG.add(g);else openG.delete(g)},true);
 function drawHome(){
   drawTr();
-  $('unitCards').innerHTML=U.map((u,i)=>{const s=stat(u);return`<a class="unit" href="#ap-u${i+1}-1"><span class="w">Unit ${i+1} · ${t('weight')} ${u.w}</span><b>${u.t}</b>${lang==='zh'?u.zh:''}<div class="prog"><i style="width:${s.ok/s.n*100}%"></i></div><span class="pt">${t('corr')(s.ok,s.n,s.d-s.ok)}</span></a>`}).join('');
+  $('unitCards').innerHTML=U.map((u,i)=>{const s=stat(u);return`<a class="unit" href="#ap-${i+1}-1"><span class="w">Unit ${i+1} · ${t('weight')} ${u.w}</span><b>${u.t}</b>${lang==='zh'?u.zh:''}<div class="prog"><i style="width:${s.ok/s.n*100}%"></i></div><span class="pt">${t('corr')(s.ok,s.n,s.d-s.ok)}</span></a>`}).join('');
 }
 
 /* ---------- 課程頁與練習題 lessons & quizzes ---------- */
 function drawLesson(ui,j){
   const u=U[ui],l=u.lessons[j];
-  $('page').innerHTML=`<span class="foot">Unit ${ui+1} · ${u.t}${lang==='zh'?`（${u.zh}）`:''}${j===0?` · ${t('weight')} ${u.w}`:''}</span><h1>${T(l.h)}</h1><p>${T(l.p)}</p><pre>${hl(T(l.code))}</pre>`;
+  $('page').innerHTML=`<span class="foot">Unit ${ui+1} · ${u.t}${lang==='zh'?`（${u.zh}）`:''}${j===0?` · ${t('weight')} ${u.w}`:''}</span><h1>${l.n} ${T(l.h)}</h1><p>${T(l.p)}</p><pre>${hl(T(l.code))}</pre>${l.full?`<div class="full"><button class="pri" data-full="${ui}-${j}">${t('fullBtn')}</button><span>${t('fullHint')}</span></div>`:''}`;
+}
+/* ---------- 完整程式浮動視窗 floating code window ---------- */
+let winSrc=null,winPlaced=false;
+function drawWin(){if(!winSrc)return;$('winT').textContent=winSrc.n+' '+T(winSrc.h)+' · '+t('fullTitle');$('winCode').innerHTML=hl(winSrc.full)}
+function openWin(l){
+  winSrc=l;drawWin();const w=$('win');w.hidden=false;
+  if(!winPlaced){
+    const vw=innerWidth,vh=innerHeight,hh=$('hdr').offsetHeight;
+    const W=vw<600?vw-16:Math.min(680,vw*.55),H=vw<600?Math.min(vh-hh-24,520):Math.min(vh-hh-60,600);
+    Object.assign(w.style,{width:W+'px',height:H+'px',left:(vw<600?8:vw-W-24)+'px',top:(hh+(vw<600?8:24))+'px'});
+    winPlaced=true;
+  }
+  $('winX').focus();
+}
+const closeWin=()=>{$('win').hidden=true};
+$('page').addEventListener('click',e=>{const b=e.target.closest('[data-full]');if(!b)return;const[ui,j]=b.dataset.full.split('-').map(Number);openWin(U[ui].lessons[j])});
+$('winX').addEventListener('click',closeWin);
+$('winCopy').addEventListener('click',e=>{const b=e.currentTarget;navigator.clipboard.writeText(winSrc.full).then(()=>{b.dataset.ok=1;setTimeout(()=>delete b.dataset.ok,1500)},()=>{})});
+{ // 拖動與縮放 drag & resize
+  const w=$('win'),clampPos=(x,y)=>[Math.min(Math.max(x,80-w.offsetWidth),innerWidth-80),Math.min(Math.max(y,0),innerHeight-44)];
+  let mode=null,sx,sy,ox,oy,ow,oh;
+  const down=(m,e)=>{if(m==='move'&&e.target.closest('button'))return;mode=m;sx=e.clientX;sy=e.clientY;ox=w.offsetLeft;oy=w.offsetTop;ow=w.offsetWidth;oh=w.offsetHeight;e.currentTarget.setPointerCapture(e.pointerId);e.preventDefault()};
+  const move=e=>{if(!mode)return;const dx=e.clientX-sx,dy=e.clientY-sy;
+    if(mode==='move'){const[x,y]=clampPos(ox+dx,oy+dy);w.style.left=x+'px';w.style.top=y+'px'}
+    else{w.style.width=Math.min(Math.max(280,ow+dx),innerWidth-w.offsetLeft-4)+'px';w.style.height=Math.min(Math.max(180,oh+dy),innerHeight-w.offsetTop-4)+'px'}};
+  const up=()=>{mode=null};
+  for(const[el,m]of[[$('winBar'),'move'],[$('winGrip'),'size']]){el.addEventListener('pointerdown',e=>down(m,e));el.addEventListener('pointermove',move);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)}
 }
 function qHTML(u,q,i){
   const id=u.id+'-'+i,ch=S.ans[id],done=ch!==undefined;
@@ -869,14 +561,16 @@ const CUR=[
 {id:'ap',name:'AP',nav:()=>[
   {g:{zh:'開始',en:'Start'},items:[{h:'ap',t:{zh:UI.zh.home,en:UI.en.home},v:'home',r:drawHome}]},
   ...U.map((u,ui)=>({g:`Unit ${ui+1} · ${u.t}`,u,items:[
-    ...u.lessons.map((l,j)=>({h:`ap-u${ui+1}-${j+1}`,t:l.h,v:'page',r:()=>drawLesson(ui,j)})),
-    {h:`ap-u${ui+1}-quiz`,t:{zh:UI.zh.quiz,en:UI.en.quiz},v:'page',r:()=>drawQuiz(ui)}]})),
+    ...u.lessons.map((l,j)=>({h:'ap-'+l.n.replace('.','-'),n:l.n,t:l.h,v:'page',r:()=>drawLesson(ui,j)})),
+    {h:`ap-${ui+1}-quiz`,t:{zh:UI.zh.quiz,en:UI.en.quiz},v:'page',r:()=>drawQuiz(ui)}]})),
   {g:{zh:UI.zh.frqG,en:UI.en.frqG},items:F.map((f,i)=>({h:'ap-frq-'+(i+1),t:f.t,v:'page',r:()=>drawFrq(i)}))},
   {g:{zh:'工具',en:'Tools'},items:[{h:'ap-words',t:{zh:UI.zh.words,en:UI.en.words},v:'words',r:drawWords}]}]},
 {id:'ib',name:'IB DP',nav:()=>[
   {g:'IB DP Computer Science',items:[{h:'ib',t:{zh:'總覽與考試配分',en:'Overview and assessment'},v:'ib'},{h:'ib-syl',t:{zh:'課程大綱',en:'Syllabus'},v:'ib-syl'},{h:'ib-vs',t:{zh:'和 AP CSA 比較',en:'Compared with AP CSA'},v:'ib-vs'}]}]}];
-const ALIAS={'ap-unit-1':'ap-u1-1','ap-unit-2':'ap-u2-1','ap-unit-3':'ap-u3-1','ap-unit-4':'ap-u4-1','ap-frq':'ap-frq-1'};
-const pnHTML=(a,b)=>(a?`<a href="#${a.h}"><span>❮ ${T(a.t)}</span></a>`:'')+(b?`<a class="nx" href="#${b.h}"><span>${T(b.t)} ❯</span></a>`:'');
+const ALIAS={'ap-unit-1':'ap-1-1','ap-unit-2':'ap-2-1','ap-unit-3':'ap-3-1','ap-unit-4':'ap-4-1','ap-frq':'ap-frq-1'};
+for(let i=1;i<=4;i++)ALIAS[`ap-u${i}-quiz`]=`ap-${i}-quiz`;
+const lbl=p=>(p.n?p.n+' ':'')+T(p.t);
+const pnHTML=(a,b)=>(a?`<a href="#${a.h}"><span>❮ ${lbl(a)}</span></a>`:'')+(b?`<a class="nx" href="#${b.h}"><span>${lbl(b)} ❯</span></a>`:'');
 const closeMenu=()=>{document.body.classList.remove('menu');$('menuBtn').setAttribute('aria-expanded','false')};
 function render(top){
   let h=location.hash.slice(1)||'ap';h=ALIAS[h]||h;
@@ -899,13 +593,13 @@ function setLang(l){
   lang=l;document.documentElement.lang=l==='en'?'en':'zh-Hant';
   try{localStorage.setItem('cs-lang',l)}catch(e){}
   $('lzh').setAttribute('aria-pressed',l==='zh');$('len').setAttribute('aria-pressed',l==='en');
-  render(false);
+  render(false);drawWin();
 }
 $('lzh').addEventListener('click',()=>setLang('zh'));
 $('len').addEventListener('click',()=>setLang('en'));
 addEventListener('hashchange',()=>render(true));
 $('menuBtn').addEventListener('click',()=>{const o=document.body.classList.toggle('menu');$('menuBtn').setAttribute('aria-expanded',o)});
-addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
+addEventListener('keydown',e=>{if(e.key==='Escape'){closeMenu();closeWin()}});
 const hdrRO=new ResizeObserver(()=>document.documentElement.style.setProperty('--hh',$('hdr').offsetHeight+'px'));hdrRO.observe($('hdr'));
 $('resetAll').addEventListener('click',e=>{const b=e.currentTarget;if(b.dataset.c){S={ans:{},frq:{}};save();render(false)}else{b.dataset.c=1;b.textContent=t('resetQ')}});
 setLang(lang);
