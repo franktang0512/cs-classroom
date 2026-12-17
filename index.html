@@ -84,7 +84,7 @@ button:disabled{opacity:.4;cursor:default}
 .bar{display:flex;height:40px;border-radius:6px;overflow:hidden;font-weight:600;font-size:14px}
 .bar div{display:flex;align-items:center;padding:0 12px;color:#fff;white-space:nowrap}
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:clamp(20px,4vw,48px);align-items:start}
-@media(max-width:1200px){.hero{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1500px){.hero{grid-template-columns:minmax(0,1fr)}}
 .tracer{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
 .tr-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px}
 select{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border-radius:8px;border:2px solid var(--ink);background:var(--card);color:var(--ink)}
@@ -363,7 +363,64 @@ System.out.println(k.getBalance());`,steps:[
 {l:2,v:[['main','x',5],['main','k',{r:1}],['bump','n',15],['bump','acc',{r:1}]],h:[[1,'balance',10]],o:[],t:{zh:'<code>acc</code> 和 <code>k</code> 指向同一個物件，所以透過 <code>acc</code> 改物件，main 也看得到。',en:'<code>acc</code> and <code>k</code> point to the same object, so the change made through <code>acc</code> is visible from main.'}},
 {l:3,v:[['main','x',5],['main','k',{r:1}]],h:[[1,'balance',10]],o:[],t:{zh:'方法結束，bump 的 frame 消失，<code>n</code> 和 <code>acc</code> 都不見了，物件 #1 還在。',en:'The method returns and the bump frame disappears, taking <code>n</code> and <code>acc</code> with it. Object #1 is still there.'}},
 {l:9,v:[['main','x',5],['main','k',{r:1}]],h:[[1,'balance',10]],o:['5'],t:{zh:'印出 5。方法裡改不到呼叫端的基本型別變數。',en:'Prints 5. A method cannot change the caller’s primitive variable.'}},
-{l:10,v:[['main','x',5],['main','k',{r:1}]],h:[[1,'balance',10]],o:['5','10'],t:{zh:'印出 10。方法可以改到傳進來的「物件內容」。',en:'Prints 10. A method can change the contents of an object passed to it.'}}]}];
+{l:10,v:[['main','x',5],['main','k',{r:1}]],h:[[1,'balance',10]],o:['5','10'],t:{zh:'印出 10。方法可以改到傳進來的「物件內容」。',en:'Prints 10. A method can change the contents of an object passed to it.'}}]},
+/* 多型：變數 [frame, 名稱, 值, 宣告型別]；物件 [id, null, null, 實際類別] */
+{name:{zh:'多型：執行哪個版本？',en:'Polymorphism: which version runs?'},code:{zh:`class Animal {
+    public void speak() {
+        System.out.println("...");
+    }
+}
+class Dog extends Animal {
+    public void speak() {
+        System.out.println("Woof!");
+    }
+    public void fetch() { /* ... */ }
+}
+class Cat extends Animal {
+    public void speak() {
+        System.out.println("Meow!");
+    }
+}
+
+// 在 main 方法裡
+`,en:`class Animal {
+    public void speak() {
+        System.out.println("...");
+    }
+}
+class Dog extends Animal {
+    public void speak() {
+        System.out.println("Woof!");
+    }
+    public void fetch() { /* ... */ }
+}
+class Cat extends Animal {
+    public void speak() {
+        System.out.println("Meow!");
+    }
+}
+
+// inside main
+`},code2:`Animal a = new Dog();
+Animal b = new Cat();
+a.speak();
+b.speak();
+a = b;
+a.speak();
+// a.fetch();`,steps:(()=>{
+const A1=['main','a',{r:1},'Animal'],A2=['main','a',{r:2},'Animal'],B=['main','b',{r:2},'Animal'],D=[1,null,null,'Dog'],C=[2,null,null,'Cat'];
+return[
+{l:-1,v:[],h:[],o:[],t:{zh:'<code>Animal</code> 是父類別，<code>Dog</code> 和 <code>Cat</code> 都覆寫了 <code>speak()</code>。注意 main 裡的變數<b>宣告型別</b>都是 Animal。按「下一步」開始。',en:'<code>Animal</code> is the superclass, and <code>Dog</code> and <code>Cat</code> both override <code>speak()</code>. Note that every variable in main is <b>declared</b> as Animal. Press Next to start.'}},
+{l:18,v:[A1],h:[D],o:[],t:{zh:'左邊的宣告型別是 <b>Animal</b>，右邊建立的物件實際上是 <b>Dog</b>。父類別的變數可以指向子類別的物件，因為 Dog <i>is an</i> Animal。',en:'The declared type on the left is <b>Animal</b>; the object created on the right is actually a <b>Dog</b>. A superclass variable can refer to a subclass object, because a Dog <i>is an</i> Animal.'}},
+{l:19,v:[A1,B],h:[D,C],o:[],t:{zh:'<code>b</code> 也宣告成 Animal，但指向一個 <b>Cat</b> 物件。',en:'<code>b</code> is also declared as Animal, but it refers to a <b>Cat</b> object.'}},
+{l:20,v:[A1,B],h:[D,C],o:[],t:{zh:'<b>編譯時看左邊</b>：<code>a</code> 宣告成 Animal，而 Animal 有 <code>speak()</code>，所以這行可以編譯。但要執行哪一個版本，要等到<b>執行時</b>才看 <code>a</code> 實際指向什麼物件。',en:'<b>At compile time, check the left side</b>: <code>a</code> is declared as Animal, and Animal has <code>speak()</code>, so this line compiles. Which version runs is decided <b>at run time</b>, by the object <code>a</code> actually refers to.'}},
+{l:7,v:[A1,B],h:[D,C],o:['Woof!'],t:{zh:'<b>執行時看右邊</b>：<code>a</code> 指向的是 Dog 物件，所以跳到 <b>Dog 覆寫的 speak()</b>，印出 Woof!，不是 Animal 版本的 "..."。',en:'<b>At run time, check the actual object</b>: <code>a</code> refers to a Dog, so execution jumps to <b>Dog’s overriding speak()</b> and prints Woof!, not Animal’s "...".'}},
+{l:21,v:[A1,B],h:[D,C],o:['Woof!'],t:{zh:'同樣的呼叫寫法，換成 <code>b</code>。<code>b</code> 指向 Cat。',en:'The same call, now through <code>b</code>, which refers to a Cat.'}},
+{l:13,v:[A1,B],h:[D,C],o:['Woof!','Meow!'],t:{zh:'跳到 <b>Cat 的 speak()</b>，印出 Meow!。兩個變數的宣告型別一樣，結果卻不同，因為物件不同。',en:'Execution jumps to <b>Cat’s speak()</b> and prints Meow!. Both variables have the same declared type, yet the results differ, because the objects differ.'}},
+{l:22,v:[A2,B],h:[D,C],o:['Woof!','Meow!'],t:{zh:'<code>a = b</code> 只是複製參考：現在 <code>a</code> 和 <code>b</code> 都指向 Cat 物件 #2。Dog 物件 #1 已經沒有任何變數指向它，之後會被 Java 自動回收。',en:'<code>a = b</code> only copies the reference: now <code>a</code> and <code>b</code> both refer to Cat object #2. Dog object #1 has no variable referring to it any more, and Java will reclaim it automatically.'}},
+{l:23,v:[A2,B],h:[D,C],o:['Woof!','Meow!'],t:{zh:'又是 <code>a.speak()</code>，和第 21 行一模一樣的程式碼。這次會印出什麼？',en:'<code>a.speak()</code> again, exactly the same code as line 21. What will it print this time?'}},
+{l:13,v:[A2,B],h:[D,C],o:['Woof!','Meow!','Meow!'],t:{zh:'印出 <b>Meow!</b>。同一行程式碼，因為 <code>a</code> 現在指向 Cat，執行的版本就變了。這就是<b>多型</b>：一個呼叫，依實際物件執行不同的方法。',en:'It prints <b>Meow!</b>. Same line of code, but because <code>a</code> now refers to a Cat, a different version runs. That is <b>polymorphism</b>: one call, different methods depending on the actual object.'}},
+{l:24,v:[A2,B],h:[D,C],o:['Woof!','Meow!','Meow!'],t:{zh:'最後一行為什麼要註解掉？因為 <code>a.fetch()</code> <b>無法編譯</b>：編譯器只看宣告型別 Animal，而 Animal 沒有 <code>fetch()</code>，就算 a 曾經指向 Dog 也一樣。要寫 <code>((Dog) a).fetch()</code> 轉型，但現在 a 指向 Cat，轉型會在執行時丟出 <b>ClassCastException</b>。',en:'Why is the last line commented out? Because <code>a.fetch()</code> <b>does not compile</b>: the compiler only sees the declared type Animal, which has no <code>fetch()</code>, even when a once referred to a Dog. You would need the cast <code>((Dog) a).fetch()</code>, but a now refers to a Cat, so the cast would throw a <b>ClassCastException</b> at run time.'}}]})()}];
 let ti=0,si=0;
 const refChip=r=>`<span class="ref" style="background:${OC[r]}">→ ${t('obj')} #${r}</span>`;
 function drawTr(){
@@ -371,8 +428,8 @@ function drawTr(){
   const X=TR[ti],S=X.steps[si];
   $('trSrc').innerHTML=hl(T(X.code)+X.code2).split('\n').map((l,i)=>`<span class="l${i===S.l?' on':''}">${l||' '}</span>`).join('');
   const frames=[...new Set(S.v.map(v=>v[0]))];
-  $('trStack').innerHTML=frames.length?frames.map(f=>`<div class="frame"><b>${f}</b>${S.v.filter(v=>v[0]===f).map(v=>`<div class="var"><span>${v[1]}</span>${typeof v[2]==='object'?refChip(v[2].r):`<span>${v[2]}</span>`}</div>`).join('')}</div>`).join(''):`<div class="empty">${t('noVar')}</div>`;
-  $('trHeap').innerHTML=S.h.length?S.h.map(o=>`<div class="obj" style="background:${OC[o[0]]}"><small>${t('obj')} #${o[0]} · Account</small>${o[1]} = ${o[2]}</div>`).join(''):`<div class="empty">${t('noObj')}</div>`;
+  $('trStack').innerHTML=frames.length?frames.map(f=>`<div class="frame"><b>${f}</b>${S.v.filter(v=>v[0]===f).map(v=>`<div class="var"><span>${v[1]}${v[3]?` <small style="opacity:.7">: ${v[3]}</small>`:''}</span>${typeof v[2]==='object'?refChip(v[2].r):`<span>${v[2]}</span>`}</div>`).join('')}</div>`).join(''):`<div class="empty">${t('noVar')}</div>`;
+  $('trHeap').innerHTML=S.h.length?S.h.map(o=>`<div class="obj" style="background:${OC[o[0]]}"><small>${t('obj')} #${o[0]}${o[1]==null?'':' · Account'}</small>${o[1]==null?o[3]:`${o[1]} = ${o[2]}`}</div>`).join(''):`<div class="empty">${t('noObj')}</div>`;
   $('trOut').textContent=S.o.join('\n');
   $('trNote').innerHTML=T(S.t);
   $('trPos').textContent=t('step')(si,X.steps.length-1);
