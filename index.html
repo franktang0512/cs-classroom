@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>國際課程 CS 教室</title>
+<meta name="claude:search" content="A Traditional Chinese interactive computer science classroom for international curricula, with a header switcher between AP Computer Science A and IB DP Computer Science. The AP section has a Java code tracer that shows variables and objects in memory, lessons for four units, multiple-choice questions with explanations, free-response practice with a rubric, and an English–Chinese glossary; the IB DP section outlines the syllabus and exam structure. Pink newspaper-style page with teal and claret accents; like a study guide or Codecademy-style tutorial.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&family=Noto+Sans+TC:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--card:light-dark(#fff6f3,#2a201c);--ink:light-dark(#1a1817,#f6e9e4);--mute:light-dark(#5e4f4a,#c4b0a8);--teal:light-dark(#0d7680,#4fc3cc);--claret:light-dark(#990f3d,#ff7aa2);--line:light-dark(#e9c2b7,#45342e);--code:#1a1817;--codeink:#f6e9e4;--ok:light-dark(#0d7680,#4fc3cc);--bad:light-dark(#990f3d,#ff7aa2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Libre Franklin","Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:"Libre Franklin","Noto Sans TC",sans-serif;font-weight:800;line-height:1.1;margin:0 0 .4em}
+h1{font-size:clamp(32px,5vw,52px)}h2{font-size:clamp(26px,3.4vw,38px)}h3{font-size:20px;margin-top:1.4em}
+p{margin:.4em 0 .8em;max-width:68ch}
+a{color:var(--teal)}
+code,pre{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-size:14px}
+:not(pre)>code{background:var(--card);border:1px solid var(--line);padding:1px 5px;border-radius:4px}
+pre{background:var(--code);color:var(--codeink);padding:14px 16px;border-radius:8px;margin:.6em 0 1em;line-height:1.55;overflow-x:auto}
+.k{color:#ff8fb1}.s{color:#9be2c4}.n{color:#ffd28a}.c{color:#9a8a84;font-style:italic}
+.top{position:sticky;top:0;z-index:5}
+header{background:var(--claret);color:#fff}
+header .in{display:flex;flex-wrap:wrap;align-items:center;gap:4px 20px;max-width:1240px;margin:0 auto;padding:0 max(5vw,16px)}
+header .brand{font-weight:800;font-size:18px;padding:10px 0}
+header .cur{display:flex;gap:4px;flex-wrap:wrap}
+header .cur a{color:#fff;text-decoration:none;font-weight:600;min-height:44px;display:flex;align-items:center;padding:6px 16px;border-radius:999px;margin:6px 0}
+header .cur a[aria-current]{background:#fff;color:var(--claret)}
+header .cur a:not([aria-current]):hover{background:rgba(255,255,255,.15)}
+nav{background:var(--ink);color:var(--bg)}
+nav:empty{display:none}
+.ibg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+@media(max-width:820px){.ibg{grid-template-columns:minmax(0,1fr)}}
+.ibg .spec ul{margin:.4em 0;padding-left:1.2em}
+nav .scroll{display:flex;gap:4px;max-width:1240px;margin:0 auto;padding:0 max(5vw,16px)}
+nav a{flex:none;color:var(--bg);text-decoration:none;padding:12px 14px;min-height:44px;font-weight:600;font-size:15px;border-bottom:3px solid transparent;display:flex;align-items:center;gap:8px}
+nav a[aria-current]{border-color:var(--claret)}
+nav small{font-weight:400;opacity:.7;font-size:13px}
+button{font:inherit;cursor:pointer;min-height:44px;padding:8px 16px;border-radius:8px;border:2px solid var(--ink);background:transparent;color:var(--ink);font-weight:600}
+button.pri{background:var(--teal);border-color:var(--teal);color:#fff}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--claret);outline-offset:2px}
+.lead{font-size:18px;color:var(--mute)}
+.fmt{display:grid;gap:6px;margin:16px 0 0;max-width:560px}
+.bar{display:flex;height:40px;border-radius:6px;overflow:hidden;font-weight:600;font-size:14px}
+.bar div{display:flex;align-items:center;padding:0 12px;color:#fff;white-space:nowrap}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:clamp(20px,4vw,48px);align-items:start}
+@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}}
+.tracer{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.tr-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px}
+select{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border-radius:8px;border:2px solid var(--ink);background:var(--card);color:var(--ink)}
+.tr-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px}
+@media(max-width:640px){.tr-grid{grid-template-columns:minmax(0,1fr)}}
+.src{margin:0;padding:10px 0;font-size:13px}
+.src span.l{display:block;padding:0 12px;white-space:pre;border-left:4px solid transparent}
+.src span.l.on{background:#3b2a26;border-left-color:#ff8fb1}
+.mem{display:grid;gap:10px;align-content:start}
+.mem h4{margin:0 0 4px;font-size:14px;color:var(--mute);font-weight:600}
+.frame{border:2px solid var(--ink);border-radius:8px;padding:6px 10px;margin-bottom:6px}
+.frame b{font-size:13px;color:var(--mute);font-weight:600}
+.var{display:flex;justify-content:space-between;gap:8px;font-family:"JetBrains Mono",monospace;font-size:14px;padding:3px 0}
+.ref{color:#fff;padding:0 8px;border-radius:4px;font-size:13px}
+.obj{border-radius:8px;padding:8px 12px;color:#fff;font-family:"JetBrains Mono",monospace;font-size:14px}
+.obj small{display:block;opacity:.85;font-size:13px}
+.empty{color:var(--mute);font-size:14px}
+.out{background:var(--code);color:#9be2c4;font-family:"JetBrains Mono",monospace;font-size:14px;border-radius:8px;padding:8px 12px;min-height:44px;white-space:pre}
+.note{margin-top:12px;padding:12px 14px;border-left:4px solid var(--claret);background:var(--bg);border-radius:0 8px 8px 0;font-size:16px}
+.ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.ctl span{color:var(--mute);font-size:14px;margin-left:auto}
+.units{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px}
+.unit{display:block;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;color:var(--ink);text-decoration:none}
+.unit:hover{border-color:var(--teal)}
+.unit b{font-size:20px;display:block;line-height:1.2;margin:4px 0}
+.unit .w{color:var(--claret);font-weight:600;font-size:14px}
+.prog{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:12px}
+.prog i{display:block;height:100%;background:var(--teal)}
+.unit .pt{font-size:13px;color:var(--mute)}
+.lesson{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 32px;border-top:2px solid var(--ink);padding-top:12px;margin-top:20px}
+.lesson>div{min-width:0}
+@media(max-width:820px){.lesson{grid-template-columns:minmax(0,1fr)}}
+.trap{background:var(--ink);color:var(--bg);border-radius:12px;padding:16px 20px;margin:24px 0}
+.trap h3{margin-top:0;color:var(--bg)}
+.trap ul{margin:0;padding-left:1.2em}
+.trap code{background:transparent;border-color:#7a6660;color:inherit}
+.q{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:14px 0}
+.q .qn{font-weight:600;color:var(--claret);font-size:14px}
+.opts{display:grid;gap:8px;margin-top:8px}
+.opts button{text-align:left;border:2px solid var(--line);font-weight:400;font-family:"JetBrains Mono","Noto Sans TC",monospace;font-size:15px}
+.opts button.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,transparent)}
+.opts button.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 15%,transparent)}
+.why{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.why b.ok{color:var(--ok)}.why b.no{color:var(--bad)}
+.score{font-size:clamp(40px,6vw,64px);font-weight:800;color:var(--teal);line-height:1}
+.uh{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:end;justify-content:space-between}
+textarea{width:100%;min-height:260px;font:15px/1.5 "JetBrains Mono",monospace;padding:12px;border-radius:8px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.rub label{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.rub input{width:22px;height:22px;flex:none;margin-top:3px;accent-color:var(--teal)}
+.frq{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;margin-bottom:40px}
+@media(max-width:900px){.frq{grid-template-columns:minmax(0,1fr)}}
+.spec{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 20px}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mute)}
+td:first-child{font-family:"JetBrains Mono",monospace;font-weight:600}
+input[type=search]{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border-radius:8px;border:2px solid var(--ink);background:var(--card);color:var(--ink);width:min(100%,360px)}
+.foot{font-size:14px;color:var(--mute)}
+.view{display:none}.view.on{display:block}
+pre,.scroll{overflow-x:auto}.scroll a{flex:none}code{overflow-wrap:anywhere}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:5.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:5em;margin-inline-start:-5.5em;white-space:normal;color:var(--mute);font-family:"Libre Franklin","Noto Sans TC",sans-serif;font-weight:400}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.prog i{transition:width .3s}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="top">
+<header><div class="in"><span class="brand">國際課程 CS 教室</span><div class="cur" id="cur" role="tablist" aria-label="選擇學制"></div></div></header>
+<nav><div class="scroll" id="nav"></div></nav>
+</div>
+
+<section class="view" id="v-ib"><div class="band"><div class="wrap">
+  <span class="foot">IB Diploma Programme · 新大綱 2025 年開始上課、2027 年首次考試</span>
+  <h1>IB DP Computer Science</h1>
+  <p class="lead">OOP 在新大綱裡是 SL 和 HL 的必修內容。程式語言可以選 Python 或 Java，Paper 2 要用選定的語言寫程式碼。這一區的互動練習還在建置中，先放大綱與考試架構。</p>
+  <div class="fmt" style="max-width:none">
+    <b>考試配分</b>
+    <span class="foot">SL</span>
+    <div class="bar"><div style="width:35%;background:var(--teal)">Paper 1 · 35%</div><div style="width:35%;background:var(--claret)">Paper 2 · 35%</div><div style="width:30%;background:var(--ink);color:var(--bg)">IA · 30%</div></div>
+    <span class="foot">HL</span>
+    <div class="bar"><div style="width:40%;background:var(--teal)">Paper 1 · 40%</div><div style="width:40%;background:var(--claret)">Paper 2 · 40%</div><div style="width:20%;background:var(--ink);color:var(--bg)">IA · 20%</div></div>
+  </div>
+  <div class="ibg" style="margin-top:28px">
+    <div class="spec"><h3 style="margin-top:0">Theme A · 電腦科學概念</h3><p>主要考 Paper 1，包含 case study。</p><ul><li>A1 電腦基礎</li><li>A2 網路</li><li>A3 資料庫</li><li>A4 機器學習</li></ul></div>
+    <div class="spec"><h3 style="margin-top:0">Theme B · 計算思維與程式設計</h3><p>主要考 Paper 2，OOP 就在這裡。</p><ul><li>B1 計算思維</li><li>B2 程式設計</li><li><b>B3 物件導向程式設計</b><br>SL：類別、物件、封裝、constructor、static、UML 類別圖<br>HL 加考：繼承、多型、抽象類別、介面、組合與聚合</li><li>B4 抽象資料型態（只有 HL）：linked list、stack、queue、BST</li></ul></div>
+  </div>
+  <h3>和 AP CSA 的差別</h3>
+  <p>IB HL 的 OOP 範圍比 AP CSA 大：AP 新版不考繼承和多型，IB HL 要考，還要會實作資料結構。AP CSA 只能用 Java，IB 可以選 Python。IB 還有 IA，要自己做一個完整的程式專案。</p>
+  <p class="foot">配分與範圍依 IBO Computer Science Subject Guide（2027 年首考版），請以官方文件為準。</p>
+</div></div></section>
+
+<section class="view" id="v-home">
+  <div class="band"><div class="wrap hero">
+    <div>
+      <h1>看懂 Java 物件，AP CSA 就成功一半</h1>
+      <p class="lead">右邊可以一行一行執行程式，看變數和物件怎麼變。AP 選擇題有很大一部分在考「追蹤程式碼」，先把這個能力練起來。</p>
+      <div class="fmt">
+        <b>考試架構（2025–26 起新版，Bluebook 電腦考）</b>
+        <div class="bar"><div style="width:55%;background:var(--teal)">選擇 42 題 · 90 分 · 55%</div><div style="width:45%;background:var(--claret)">FRQ 4 題 · 90 分 · 45%</div></div>
+        <span class="foot">新版不考繼承與多型（extends、super）。細節請以 College Board 官方 CED 為準。</span>
+      </div>
+    </div>
+    <div class="tracer">
+      <div class="tr-top"><b>程式追蹤器</b>
+        <select id="trSel" aria-label="選擇範例"></select></div>
+      <div class="tr-grid">
+        <pre class="src" id="trSrc"></pre>
+        <div class="mem">
+          <div><h4>Stack（變數）</h4><div id="trStack"></div></div>
+          <div><h4>Heap（物件）</h4><div id="trHeap" style="display:grid;gap:6px"></div></div>
+          <div><h4>輸出</h4><div class="out" id="trOut"></div></div>
+        </div>
+      </div>
+      <div class="note" id="trNote"></div>
+      <div class="ctl"><button id="trPrev">上一步</button><button class="pri" id="trNext">下一步</button><button id="trReset">重來</button><span id="trPos"></span></div>
+    </div>
+  </div></div>
+  <div class="band" style="padding-top:0"><div class="wrap">
+    <h2>四個單元</h2>
+    <p>每個單元都有重點講解，加上附詳解的選擇題。作答紀錄只存在這台電腦的瀏覽器裡。</p>
+    <div class="units" id="unitCards"></div>
+    <h3>建議讀法</h3>
+    <p>從 Unit 1 依序讀到 Unit 4，每單元的選擇題要做到 80% 以上；之後每週寫一題 FRQ，寫完用評分表自己對答案。看到不熟的英文術語就查「單字表」，題目全部是英文，術語一定要先熟。</p>
+  </div></div>
+</section>
+
+<section class="view" id="v-unit"><div class="band"><div class="wrap" id="unitBody"></div></div></section>
+
+<section class="view" id="v-frq"><div class="band"><div class="wrap">
+  <h1>FRQ 練習</h1>
+  <p class="lead">先自己在框框裡寫，寫完再打開評分表逐項勾選。考試時是用電腦打字，但沒有編譯器可以幫你抓錯，所以要練到不靠編譯器也寫得對。</p>
+  <div id="frqBody"></div>
+</div></div></section>
+
+<section class="view" id="v-words"><div class="band"><div class="wrap">
+  <h1>中英術語對照</h1>
+  <p class="lead">考試題目全部是英文，這些字要認得。</p>
+  <input type="search" id="wq" placeholder="搜尋中文或英文" aria-label="搜尋術語">
+  <div class="scroll" style="margin-top:14px"><table class="stack" id="wt"><thead><tr><th>English</th><th>中文</th><th>一句話說明</th></tr></thead><tbody></tbody></table></div>
+</div></div></section>
+
+<div class="band foot"><div class="wrap">題目與 FRQ 都是原創練習題，不是歷屆考題。考試規格參考 College Board AP CSA Course and Exam Description（2025 年版）。 <button id="resetAll" style="margin-left:8px">清除所有作答紀錄</button></div></div>
+
+<script>
+{
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const KW='public|private|static|void|int|double|boolean|new|return|if|else|for|while|class|this|true|false|null|String|import|throws';
+const hl=src=>esc(src).replace(new RegExp('(//.*$)|("(?:[^"\\\\]|\\\\.)*")|\\b('+KW+')\\b|\\b(\\d+(?:\\.\\d+)?)\\b','gm'),(m,c,s,k,n)=>c?`<span class="c">${c}</span>`:s?`<span class="s">${s}</span>`:k?`<span class="k">${k}</span>`:`<span class="n">${n}</span>`);
+const C1='#0d7680',C2='#990f3d',C3='#7a5a00';
+const OC={1:C1,2:C2,3:C3};
+
+/* ---------- tracer ---------- */
+const TR=[
+{name:'參考與別名（aliasing）',code:`public class Account {
+    private int balance;
+    public Account(int start) { balance = start; }
+    public void deposit(int amt) { balance += amt; }
+    public int getBalance() { return balance; }
+}
+
+// 在 main 方法裡
+Account a = new Account(100);
+Account b = a;
+b.deposit(50);
+Account c = new Account(100);
+System.out.println(a.getBalance());
+System.out.println(a == c);`,steps:[
+{l:-1,v:[],h:[],o:[],t:'按「下一步」開始。上面是 <code>Account</code> 類別，從第 9 行的 main 開始執行。'},
+{l:8,v:[['main','a',{r:1}]],h:[[1,'balance',100]],o:[],t:'<code>new</code> 在 heap 建出一個物件。變數 <code>a</code> 裡存的不是物件本身，是指向物件的「參考」（reference）。'},
+{l:9,v:[['main','a',{r:1}],['main','b',{r:1}]],h:[[1,'balance',100]],o:[],t:'這行沒有 <code>new</code>，所以沒有新物件。<code>b</code> 拿到的是同一個參考，<code>a</code> 和 <code>b</code> 指向同一個物件，這就叫 <b>aliasing</b>。'},
+{l:10,v:[['main','a',{r:1}],['main','b',{r:1}]],h:[[1,'balance',150]],o:[],t:'透過 <code>b</code> 呼叫 <code>deposit</code>，改到的是物件 #1。因為 <code>a</code> 也指向 #1，從 <code>a</code> 看也是 150。'},
+{l:11,v:[['main','a',{r:1}],['main','b',{r:1}],['main','c',{r:2}]],h:[[1,'balance',150],[2,'balance',100]],o:[],t:'又一個 <code>new</code>，產生第二個物件 #2，<code>c</code> 指向它。'},
+{l:12,v:[['main','a',{r:1}],['main','b',{r:1}],['main','c',{r:2}]],h:[[1,'balance',150],[2,'balance',100]],o:['150'],t:'印出 150，不是 100。這是選擇題最愛考的陷阱。'},
+{l:13,v:[['main','a',{r:1}],['main','b',{r:1}],['main','c',{r:2}]],h:[[1,'balance',150],[2,'balance',100]],o:['150','false'],t:'<code>==</code> 比的是「是不是同一個物件」，不是內容。<code>a</code> 指向 #1、<code>c</code> 指向 #2，所以是 <b>false</b>。換成 <code>a == b</code> 就會是 true。'}]},
+{name:'傳值呼叫（pass by value）',code:`public static void bump(int n, Account acc) {
+    n = n + 10;
+    acc.deposit(10);
+}
+
+// 在 main 方法裡
+int x = 5;
+Account k = new Account(0);
+bump(x, k);
+System.out.println(x);
+System.out.println(k.getBalance());`,steps:[
+{l:-1,v:[],h:[],o:[],t:'Java 永遠是「傳值」。但物件變數的「值」是參考，這一點常常讓人搞混。按「下一步」看看。'},
+{l:6,v:[['main','x',5]],h:[],o:[],t:'<code>int</code> 是基本型別（primitive），變數裡直接存數字 5。'},
+{l:7,v:[['main','x',5],['main','k',{r:1}]],h:[[1,'balance',0]],o:[],t:'<code>k</code> 是參考，指向 heap 裡的物件 #1。'},
+{l:0,v:[['main','x',5],['main','k',{r:1}],['bump','n',5],['bump','acc',{r:1}]],h:[[1,'balance',0]],o:[],t:'呼叫 <code>bump</code> 時會開一個新的 frame。<code>n</code> 拿到 5 的<b>複本</b>，<code>acc</code> 拿到參考的<b>複本</b>，所以也指向 #1。'},
+{l:1,v:[['main','x',5],['main','k',{r:1}],['bump','n',15],['bump','acc',{r:1}]],h:[[1,'balance',0]],o:[],t:'<code>n</code> 變成 15，但這只是複本，main 裡的 <code>x</code> 還是 5。'},
+{l:2,v:[['main','x',5],['main','k',{r:1}],['bump','n',15],['bump','acc',{r:1}]],h:[[1,'balance',10]],o:[],t:'<code>acc</code> 和 <code>k</code> 指向同一個物件，所以透過 <code>acc</code> 改物件，main 也看得到。'},
+{l:3,v:[['main','x',5],['main','k',{r:1}]],h:[[1,'balance',10]],o:[],t:'方法結束，bump 的 frame 消失，<code>n</code> 和 <code>acc</code> 都不見了，物件 #1 還在。'},
+{l:9,v:[['main','x',5],['main','k',{r:1}]],h:[[1,'balance',10]],o:['5'],t:'印出 5。方法裡改不到呼叫端的基本型別變數。'},
+{l:10,v:[['main','x',5],['main','k',{r:1}]],h:[[1,'balance',10]],o:['5','10'],t:'印出 10。方法可以改到傳進來的「物件內容」。'}]}];
+let ti=0,si=0;
+const $=id=>document.getElementById(id);
+$('trSel').innerHTML=TR.map((t,i)=>`<option value="${i}">${t.name}</option>`).join('');
+const refChip=r=>`<span class="ref" style="background:${OC[r]}">→ 物件 #${r}</span>`;
+function drawTr(){
+  const T=TR[ti],S=T.steps[si];
+  $('trSrc').innerHTML=hl(T.code).split('\n').map((l,i)=>`<span class="l${i===S.l?' on':''}">${l||' '}</span>`).join('');
+  const frames=[...new Set(S.v.map(v=>v[0]))];
+  $('trStack').innerHTML=frames.length?frames.map(f=>`<div class="frame"><b>${f}</b>${S.v.filter(v=>v[0]===f).map(v=>`<div class="var"><span>${v[1]}</span>${typeof v[2]==='object'?refChip(v[2].r):`<span>${v[2]}</span>`}</div>`).join('')}</div>`).join(''):'<div class="empty">還沒有變數</div>';
+  $('trHeap').innerHTML=S.h.length?S.h.map(o=>`<div class="obj" style="background:${OC[o[0]]}"><small>物件 #${o[0]} · Account</small>${o[1]} = ${o[2]}</div>`).join(''):'<div class="empty">還沒有物件</div>';
+  $('trOut').textContent=S.o.join('\n');
+  $('trNote').innerHTML=S.t;
+  $('trPos').textContent=`第 ${si} / ${T.steps.length-1} 步`;
+  $('trPrev').disabled=si===0;$('trNext').disabled=si===T.steps.length-1;
+}
+$('trSel').addEventListener('change',e=>{ti=+e.target.value;si=0;drawTr()});
+$('trNext').addEventListener('click',()=>{si++;drawTr()});
+$('trPrev').addEventListener('click',()=>{si--;drawTr()});
+$('trReset').addEventListener('click',()=>{si=0;drawTr()});
+
+/* ---------- units ---------- */
+const U=[
+{id:'ap-unit-1',t:'Using Objects and Methods',zh:'使用物件與方法',w:'約 15–25%',
+lessons:[
+{h:'基本型別 vs. 參考型別',p:'<code>int</code>、<code>double</code>、<code>boolean</code> 是基本型別（primitive），變數裡直接存值。<code>String</code> 和所有用 <code>new</code> 建出來的東西都是物件，變數裡存的是參考。參考型別的變數可以是 <code>null</code>，表示目前沒有指向任何物件。',code:`int age = 17;            // 直接存 17
+double gpa = 3.8;
+boolean done = false;
+String name = "Mei";       // name 指向一個 String 物件
+String nothing = null;     // 沒有指向任何物件`},
+{h:'整數除法與轉型',p:'兩個 <code>int</code> 相除，結果還是 <code>int</code>，小數直接<b>捨去</b>（不是四捨五入）。只要其中一邊是 <code>double</code>，結果才會是 <code>double</code>。<code>%</code> 取餘數，常用來判斷奇偶或取個位數。',code:`7 / 2           // 3
+7.0 / 2         // 3.5
+(double) 7 / 2  // 3.5，先轉型再除
+(double) (7 / 2)// 3.0，先整數除完才轉
+(int) 3.99      // 3，直接截掉
+(int) (x + 0.5) // 正數四捨五入的寫法
+17 % 5          // 2`},
+{h:'String 的常用方法',p:'String 的索引從 0 開始。<code>substring(a, b)</code> 取第 a 個到第 b−1 個字元（<b>不包含 b</b>）。String 是 immutable（不可變），<code>toUpperCase()</code> 這類方法會回傳一個新字串，原本的字串不會變。',code:`String s = "computer";
+s.length()          // 8
+s.substring(3, 6)   // "put"
+s.substring(3)      // "puter"
+s.indexOf("ut")     // 4，找不到回傳 -1
+s.equals("Computer")// false，大小寫有差
+s.compareTo("cat")  // 正數，"co" 排在 "ca" 後面
+s.toUpperCase();    // 回傳 "COMPUTER"，但 s 本身沒變`},
+{h:'Math 類別與亂數',p:'<code>Math</code> 的方法都是 static，直接用類別名稱呼叫。<code>Math.random()</code> 回傳 0.0 以上、1.0 以下的 double。要產生 min 到 max 的整數，公式背下來。',code:`Math.abs(-4)        // 4
+Math.pow(2, 10)     // 1024.0（回傳 double）
+Math.sqrt(16)       // 4.0
+// 產生 min 到 max（含）的整數：
+int r = (int) (Math.random() * (max - min + 1)) + min;
+// 擲骰子 1~6：
+int die = (int) (Math.random() * 6) + 1;`}],
+trap:['Python 的 <code>7 / 2</code> 是 3.5，Java 是 3。這是從 Python 轉過來最常錯的地方。','C++ 寫 <code>string</code>（小寫），Java 是 <code>String</code>（大寫 S），因為它是一個類別。','字串和數字相加由左往右算：<code>1 + 2 + "A"</code> 是 <code>"3A"</code>，<code>"A" + 1 + 2</code> 是 <code>"A12"</code>。','比較字串內容一定要用 <code>.equals()</code>，不能用 <code>==</code>（C++ 和 Python 可以，Java 不行）。'],
+qs:[
+{q:'執行後 y 的值是多少？',code:'double y = 7 / 2;',o:['3.5','3.0','3','編譯錯誤'],a:1,why:'右邊是 int / int，先算出 3，再存進 double 變成 3.0。要得到 3.5 必須寫 7.0 / 2 或 (double) 7 / 2。'},
+{q:'下面這行會印出什麼？',code:'System.out.println("computer".substring(3, 6));',o:['"mpu"','"put"','"pute"','"uter"'],a:1,why:'c=0, o=1, m=2, p=3, u=4, t=5。substring(3, 6) 取 3、4、5，所以是 "put"，不包含第 6 個字元。'},
+{q:'執行後會印出什麼？',code:'String a = "hi";\na.toUpperCase();\nSystem.out.println(a);',o:['HI','hi','Hi','null'],a:1,why:'String 不可變。toUpperCase() 回傳一個新字串，但這裡沒有存起來，所以 a 還是 "hi"。要寫 a = a.toUpperCase(); 才會改到。'},
+{q:'哪個運算式會產生 1 到 6（含）之間的隨機整數？',o:['(int) Math.random() * 6 + 1','(int) (Math.random() * 6) + 1','(int) (Math.random() * 7)','(int) (Math.random() * 5) + 1'],a:1,why:'A 先把 Math.random() 轉成 int，結果永遠是 0，最後得到 1。B 是 0~5 再加 1，正確。C 是 0~6。D 是 1~5。'},
+{q:'執行後會印出什麼？',code:'System.out.println(1 + 2 + "AP" + 1 + 2);',o:['3AP3','12AP12','3AP12','編譯錯誤'],a:2,why:'由左往右算：1 + 2 = 3（數字相加），3 + "AP" = "3AP"，之後都是字串串接，得到 "3AP1"、"3AP12"。'},
+{q:'執行後 n 的值是多少？',code:'int n = (int) 3.99 + 17 % 5;',o:['5','6','4','3'],a:0,why:'(int) 3.99 直接截掉小數得到 3；17 % 5 = 2；3 + 2 = 5。'}]},
+{id:'ap-unit-2',t:'Selection and Iteration',zh:'條件判斷與迴圈',w:'約 25–35%',
+lessons:[
+{h:'boolean 運算與短路求值',p:'<code>&&</code>（且）、<code>||</code>（或）、<code>!</code>（非）。Java 會<b>短路求值</b>（short-circuit）：<code>&&</code> 左邊是 false 就不看右邊，<code>||</code> 左邊是 true 就不看右邊。這常用來避免除以零或 null 錯誤。De Morgan 定律一定會考。',code:`if (x != 0 && 10 / x > 2)  // x 是 0 時，右邊不會執行，不會錯
+!(a && b)  等價於  !a || !b
+!(a || b)  等價於  !a && !b
+!(x > 5)   等價於  x <= 5`},
+{h:'if / else if / else',p:'由上往下檢查，<b>只會執行第一個成立的區塊</b>。如果是好幾個獨立的 <code>if</code>，每個都會檢查，這兩種寫法的差別很常考。',code:`if (score >= 90)      grade = "A";
+else if (score >= 80) grade = "B";   // 只有在 < 90 時才會檢查
+else                  grade = "C";`},
+{h:'while 與 for 迴圈',p:'追蹤迴圈最穩的方法是畫<b>追蹤表</b>（trace table），每跑一圈記一列。考試沒有編譯器，選擇題很多都要靠你手動追蹤。',code:`int n = 20, c = 0;
+while (n > 1) {
+    n /= 2;     // 20 → 10 → 5 → 2 → 1
+    c++;
+}
+// c = 4
+
+for (int i = 0; i < 10; i += 3) { ... }  // i = 0, 3, 6, 9，跑 4 次`},
+{h:'巢狀迴圈與字串走訪',p:'走訪字串通常用 <code>substring(i, i + 1)</code> 一次取一個字元。巢狀迴圈要算「內圈總共跑幾次」，題目很愛考。',code:`String w = "banana";
+int count = 0;
+for (int i = 0; i < w.length(); i++) {
+    if (w.substring(i, i + 1).equals("a")) count++;
+}
+// count = 3
+
+for (int i = 1; i <= 3; i++)
+    for (int j = i; j <= 3; j++)
+        System.out.print("*");   // 3 + 2 + 1 = 6 顆`}],
+trap:['Off-by-one：<code>i &lt; s.length()</code> 和 <code>i &lt;= s.length()</code> 差一圈，後者會跑出 StringIndexOutOfBoundsException。','<code>if (x = 5)</code> 在 Java 會編譯錯誤（C++ 會過），因為 Java 的條件一定要是 boolean。','<code>else</code> 跟著最近的 <code>if</code>，考題常故意用縮排誤導你。'],
+qs:[
+{q:'這個迴圈的主體會執行幾次？',code:'for (int i = 0; i < 10; i += 3) { ... }',o:['3','4','10','無限次'],a:1,why:'i = 0, 3, 6, 9 都小於 10，到 12 才停，所以是 4 次。'},
+{q:'x 是 0 時，執行這段會發生什麼？',code:'if (x != 0 && 10 / x > 2)\n    System.out.println("yes");\nelse\n    System.out.println("no");',o:['印出 yes','印出 no','ArithmeticException','編譯錯誤'],a:1,why:'x != 0 是 false，&& 短路，右邊的 10 / x 不會執行，所以不會除以零，直接走 else。'},
+{q:'哪個運算式和 !(a && b) 等價？',o:['!a && !b','!a || !b','a || b','!a || b'],a:1,why:'De Morgan 定律：!(a && b) 等於 !a || !b。把 && 換成 ||，每一項都加上 !。'},
+{q:'會印出幾個 *？',code:'for (int i = 1; i <= 3; i++)\n    for (int j = i; j <= 3; j++)\n        System.out.print("*");',o:['9','6','3','4'],a:1,why:'i = 1 時 j 跑 1~3 共 3 次；i = 2 時 2 次；i = 3 時 1 次。3 + 2 + 1 = 6。'},
+{q:'執行後 c 的值是多少？',code:'int n = 20, c = 0;\nwhile (n > 1) {\n    n /= 2;\n    c++;\n}',o:['3','4','5','10'],a:1,why:'n 依序變成 10, 5, 2, 1（5 / 2 是整數除法，得 2），每次 c 加 1，總共 4 次。n = 1 時條件不成立就停了。'},
+{q:'s 是一個 String。哪個寫法能正確判斷 s 的內容是不是 "yes"？',o:['s == "yes"','s.equals("yes")','s = "yes"','s.compareTo("yes") == true'],a:1,why:'== 比較的是兩個參考是不是指向同一個物件，不是內容。比較內容用 equals。D 會編譯錯誤，因為 compareTo 回傳的是 int。'}]},
+{id:'ap-unit-3',t:'Class Creation',zh:'設計類別',w:'約 10–18%',
+lessons:[
+{h:'一個類別的標準結構',p:'AP 要的寫法：instance variables 一律 <code>private</code>（封裝，encapsulation），constructor 和 methods 是 <code>public</code>。constructor 名稱和類別一樣，而且<b>沒有回傳型別</b>（連 void 都不寫）。FRQ 的 Class Design 題就是要你從頭寫出這種類別。',code:`public class Student {
+    private String name;      // instance variables
+    private int score;
+
+    public Student(String n) { // constructor
+        name = n;
+        score = 0;
+    }
+
+    public int getScore() { return score; }       // accessor
+    public void addPoints(int p) { score += p; }  // mutator
+    public String toString() { return name + ": " + score; }
+}`},
+{h:'this 與變數遮蔽',p:'參數名稱和 instance variable 一樣時，參數會「遮住」instance variable（shadowing）。這時要用 <code>this.name</code> 指物件自己的變數。',code:`public Student(String name) {
+    name = name;       // 錯！兩邊都是參數，instance variable 還是 null
+    this.name = name;  // 對
+}`},
+{h:'static：屬於類別，不屬於物件',p:'<code>static</code> 變數由所有物件共用，只有一份。常見用法是計算總共建了幾個物件。static 方法裡不能直接用 instance variables，因為它不屬於任何一個物件。',code:`public class Ticket {
+    private static int count = 0;  // 全部 Ticket 共用
+    private int id;
+    public Ticket() {
+        count++;
+        id = count;    // 第一張 id 1，第二張 id 2 ...
+    }
+    public static int getCount() { return count; }
+}`},
+{h:'參考、null 與 aliasing',p:'物件變數存的是參考。<code>q = p</code> 不會複製物件，只是讓兩個變數指向同一個。對 <code>null</code> 呼叫方法會丟出 NullPointerException。不確定的話，回到總覽頁用追蹤器看一次。',code:`Point p = new Point(1, 2);
+Point q = p;        // 同一個物件
+q.setX(5);
+p.getX();           // 5
+
+Point r = null;
+r.getX();           // NullPointerException`}],
+trap:['新版考試<b>不考繼承</b>（<code>extends</code>、<code>super</code>、多型），但舊考古題還有，練舊題時可以跳過。','Constructor 寫了 <code>void</code> 就會變成一般方法，不再是 constructor。','FRQ 裡 instance variable 沒寫 <code>private</code> 會被扣分。','方法有宣告回傳型別，每條執行路徑都要有 <code>return</code>。'],
+qs:[
+{q:'下列哪個是 Dog 類別合法的 constructor 宣告？',o:['public void Dog(String name)','public Dog(String name)','public dog(String name)','public static Dog(String name)'],a:1,why:'constructor 名稱必須和類別名稱完全一樣（大小寫也要一樣），而且沒有回傳型別。A 寫了 void，變成一般方法。'},
+{q:'執行 new Cat("Mimi") 之後，這個物件的 name 是什麼？',code:'public class Cat {\n    private String name;\n    public Cat(String name) {\n        name = name;\n    }\n}',o:['"Mimi"','null','""','編譯錯誤'],a:1,why:'兩個 name 都是參數（參數遮住了 instance variable），等於是自己指定給自己。instance variable 維持預設值 null。應該寫 this.name = name;'},
+{q:'另一個類別寫 Student s = new Student("Ann"); s.score = 100; 會發生什麼？（score 宣告為 private）',o:['score 變成 100','編譯錯誤','執行時錯誤','score 不變，但不會報錯'],a:1,why:'private 只能在同一個類別內存取，其他類別直接存取 s.score 在編譯時就會出錯。應該透過 public 方法來改。'},
+{q:'執行三次 new Ticket() 之後，Ticket.getCount() 回傳多少？（用左邊講解的 Ticket 類別）',o:['1','3','0','每個物件不一樣'],a:1,why:'count 是 static，所有 Ticket 物件共用同一份。每次 constructor 執行時加 1，三次後是 3。'},
+{q:'執行後 p.getX() 回傳多少？',code:'Point p = new Point(1, 2);\nPoint q = p;\nq.setX(5);\nq = new Point(9, 9);',o:['1','5','9','編譯錯誤'],a:1,why:'q = p 讓兩者指向同一個物件，setX(5) 改到的就是 p 的物件。最後一行讓 q 指向新物件，但不影響 p。所以 p.getX() 是 5。'},
+{q:'呼叫 change(n) 後，main 裡的 n 是多少？',code:'public static void change(int x) {\n    x = x * 2;\n}\n// main:\nint n = 4;\nchange(n);',o:['4','8','0','編譯錯誤'],a:0,why:'Java 傳值。x 只是 n 的複本，改 x 不會影響 n。'}]},
+{id:'ap-unit-4',t:'Data Collections',zh:'陣列、ArrayList 與二維陣列',w:'約 30–40%',
+lessons:[
+{h:'陣列：長度固定',p:'建立後長度就不能改。沒有指定值時會給預設值：數字是 0，boolean 是 false，物件是 <code>null</code>。合法索引是 0 到 length−1。不需要用到索引時，可以用 for-each（enhanced for）。',code:`int[] a = new int[5];          // {0, 0, 0, 0, 0}
+int[] b = {3, 1, 4, 1, 5};
+b.length          // 5（陣列的 length 沒有括號）
+b[5]              // ArrayIndexOutOfBoundsException
+
+for (int v : b) sum += v;      // for-each，改 v 不會改到陣列`},
+{h:'ArrayList：長度可變',p:'<code>ArrayList&lt;Integer&gt;</code> 只能放物件，所以 int 要用包裝類別 <code>Integer</code>（Java 會自動轉換，叫 autoboxing）。<code>add(i, x)</code> 是插入，後面的元素都往後移一格；<code>set</code> 是取代；<code>remove(i)</code> 會回傳被刪掉的元素。',code:`ArrayList<Integer> list = new ArrayList<Integer>();
+list.add(10); list.add(20); list.add(30);  // [10, 20, 30]
+list.add(1, 15);      // [10, 15, 20, 30]  插入
+list.set(2, 99);      // [10, 15, 99, 30]  取代
+list.remove(0);       // [15, 99, 30]，回傳 10
+list.size()           // 3`},
+{h:'邊走訪邊刪除：要倒著走',p:'從前往後刪除時，刪掉一個元素後，後面的元素會往前補，下一圈 i++ 就會跳過一個。這是 FRQ 和選擇題的經典陷阱。倒著走就不會有這個問題。',code:`// 錯誤：會漏刪
+for (int i = 0; i < list.size(); i++)
+    if (list.get(i) % 2 == 0) list.remove(i);
+
+// 正確：倒著走
+for (int i = list.size() - 1; i >= 0; i--)
+    if (list.get(i) % 2 == 0) list.remove(i);`},
+{h:'二維陣列',p:'<code>m.length</code> 是列數（rows），<code>m[0].length</code> 是行數（columns）。標準走訪是 row-major：外圈跑列，內圈跑行。',code:`int[][] m = { {1, 2, 3},
+              {4, 5, 6} };
+m.length      // 2 列
+m[0].length   // 3 行
+m[1][2]       // 6
+
+for (int r = 0; r < m.length; r++)
+    for (int c = 0; c < m[0].length; c++)
+        sum += m[r][c];`},
+{h:'常見演算法與讀檔',p:'要會手動追蹤 linear search、selection sort、insertion sort，以及找最大值、平均、計數這類標準演算法。新版還加入用 <code>Scanner</code> 讀文字檔、處理資料集。',code:`import java.io.File;
+import java.util.Scanner;
+
+Scanner sc = new Scanner(new File("scores.txt"));
+while (sc.hasNext()) {
+    int v = sc.nextInt();
+    // 處理 v
+}
+sc.close();`}],
+trap:['長度三種寫法要分清楚：陣列 <code>arr.length</code>、字串 <code>s.length()</code>、ArrayList <code>list.size()</code>。','Python 的 list 可以用負數索引，Java 不行，<code>arr[-1]</code> 會直接出錯。','<code>ArrayList&lt;int&gt;</code> 會編譯錯誤，要寫 <code>ArrayList&lt;Integer&gt;</code>。','<code>list.remove(1)</code> 是刪掉索引 1 的元素，不是刪掉數值 1。'],
+qs:[
+{q:'執行後 list 是什麼？',code:'// list 一開始是 [2, 4, 4, 5]\nfor (int i = 0; i < list.size(); i++)\n    if (list.get(i) % 2 == 0)\n        list.remove(i);',o:['[5]','[4, 5]','[4, 4, 5]','IndexOutOfBoundsException'],a:1,why:'i=0：刪掉 2，變 [4,4,5]；i=1：get(1) 是第二個 4，刪掉，變 [4,5]；i=2：size 是 2，迴圈結束。第一個 4 被跳過了。'},
+{q:'執行後 list 是什麼？',code:'// list 一開始是 [10, 20, 30]\nlist.add(1, 15);\nlist.set(2, 99);',o:['[10, 15, 99, 30]','[10, 99, 20, 30]','[15, 99, 30]','[10, 15, 20, 99]'],a:0,why:'add(1, 15) 插入：[10, 15, 20, 30]。set(2, 99) 把索引 2 的 20 換掉：[10, 15, 99, 30]。'},
+{q:'執行後 names[1] 是什麼？',code:'String[] names = new String[3];\nnames[0] = "Lin";',o:['""','"Lin"','null','編譯錯誤'],a:2,why:'物件陣列的預設值是 null。只有 names[0] 被指定了值。'},
+{q:'執行後 m.length 和 m[0].length 分別是多少？',code:'int[][] m = new int[3][4];',o:['3 和 4','4 和 3','12 和 4','3 和 3'],a:0,why:'new int[列][行]。m.length 是列數 3，m[0].length 是第 0 列有幾個元素，也就是 4。'},
+{q:'這個方法回傳什麼？',code:'int[] arr = {3, 8, 2, 8};\nint idx = -1;\nfor (int i = 0; i < arr.length; i++)\n    if (arr[i] == 8) idx = i;\nreturn idx;',o:['1','3','-1','8'],a:1,why:'找到 8 時沒有 break，所以會繼續跑下去，idx 會被最後一個 8 的位置覆蓋，最後是 3。要找第一個就要找到時直接 return i。'},
+{q:'執行後陣列 a 是什麼？',code:'int[] a = {1, 2, 3};\nfor (int v : a)\n    v = v * 10;',o:['{10, 20, 30}','{1, 2, 3}','{0, 0, 0}','編譯錯誤'],a:1,why:'for-each 的 v 只是每個元素的複本，改 v 不會改到陣列。要改陣列就要用一般 for 迴圈和 a[i]。'}]}];
+
+/* ---------- storage ---------- */
+const KEY='apcsa-course-v1';
+let S={ans:{},frq:{}};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s)S={ans:s.ans||{},frq:s.frq||{}}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const stat=u=>{const ids=u.qs.map((q,i)=>u.id+'-'+i),done=ids.filter(i=>i in S.ans),ok=done.filter(i=>S.ans[i]===u.qs[+i.split('-').pop()].a);return{n:ids.length,d:done.length,ok:ok.length}};
+
+/* ---------- nav & home ---------- */
+function drawNav(view){
+  if(!view){$('nav').innerHTML='';return}
+  const items=[['ap','總覽'],...U.map((u,i)=>[u.id,'Unit '+(i+1),stat(u)]),['ap-frq','FRQ 練習'],['ap-words','單字表']];
+  $('nav').innerHTML=items.map(([h,l,s])=>`<a href="#${h}"${h===view?' aria-current="page"':''}>${l}${s?`<small>${s.ok}/${s.n}</small>`:''}</a>`).join('');
+}
+function drawHome(){
+  $('unitCards').innerHTML=U.map((u,i)=>{const s=stat(u);return`<a class="unit" href="#${u.id}"><span class="w">Unit ${i+1} · 考試佔比 ${u.w}</span><b>${u.t}</b>${u.zh}<div class="prog"><i style="width:${s.n?s.ok/s.n*100:0}%"></i></div><span class="pt">答對 ${s.ok} / ${s.n} 題${s.d>s.ok?`，答錯 ${s.d-s.ok} 題`:''}</span></a>`}).join('');
+}
+
+/* ---------- unit view ---------- */
+function drawUnit(ui){
+  const u=U[ui],s=stat(u);
+  const half=Math.ceil(u.lessons.length/2);
+  const col=ls=>ls.map(l=>`<h3>${l.h}</h3><p>${l.p}</p><pre>${hl(l.code)}</pre>`).join('');
+  $('unitBody').innerHTML=`<div class="uh"><div><span class="foot">Unit ${ui+1} · 考試佔比 ${u.w}</span><h1>${u.t}</h1><p class="lead">${u.zh}</p></div><div><div class="score" id="uscore">${s.ok}/${s.n}</div><span class="foot">本單元答對題數</span></div></div>
+  <div class="lesson"><div>${col(u.lessons.slice(0,half))}</div><div>${col(u.lessons.slice(half))}</div></div>
+  <div class="trap"><h3>台灣學生常見陷阱</h3><ul>${u.trap.map(t=>`<li>${t}</li>`).join('')}</ul></div>
+  <h2>練習題</h2><p>選了就會顯示詳解。答錯的題目請先回去讀講解，再按最下面的按鈕重做。</p>
+  <div id="qs">${u.qs.map((q,i)=>qHTML(u,q,i)).join('')}</div>
+  <div class="ctl"><button id="redo">重做本單元</button>${ui<U.length-1?`<a href="#${U[ui+1].id}">下一單元：${U[ui+1].t} →</a>`:`<a href="#ap-frq">接著練 FRQ →</a>`}</div>`;
+  $('qs').onclick=e=>{const b=e.target.closest('button[data-o]');if(!b)return;const id=b.dataset.q;if(id in S.ans)return;S.ans[id]=+b.dataset.o;save();const i=+id.split('-').pop();b.closest('.q').outerHTML=qHTML(u,u.qs[i],i);const t=stat(u);$('uscore').textContent=t.ok+'/'+t.n;drawNav(u.id)};
+  $('redo').onclick=()=>{u.qs.forEach((q,i)=>delete S.ans[u.id+'-'+i]);save();drawUnit(ui);drawNav(u.id)};
+}
+function qHTML(u,q,i){
+  const id=u.id+'-'+i,ch=S.ans[id],done=ch!==undefined;
+  return`<div class="q"><span class="qn">第 ${i+1} 題</span><p style="margin:.2em 0 .4em"><b>${q.q}</b></p>${q.code?`<pre>${hl(q.code)}</pre>`:''}<div class="opts">${q.o.map((o,j)=>`<button data-q="${id}" data-o="${j}"${done?' disabled style="opacity:1"':''} class="${done&&j===q.a?'ok':done&&j===ch?'no':''}">${'ABCD'[j]}. ${esc(o)}</button>`).join('')}</div>${done?`<div class="why"><b class="${ch===q.a?'ok':'no'}">${ch===q.a?'答對了':'答錯了，正確答案是 '+'ABCD'[q.a]}</b><p>${esc(q.why)}</p></div>`:''}</div>`;
+}
+
+/* ---------- FRQ ---------- */
+const F=[
+{id:'card',t:'題目 1 · Class Design：TransitCard',type:'對應考試的 FRQ 第 2 題（Class Design）',spec:`<p>寫一個完整的 <code>TransitCard</code> 類別，模擬一張搭捷運用的儲值卡。</p>
+<ul>
+<li><code>TransitCard(int initialBalance)</code>：建立一張卡，餘額是 initialBalance，還沒有搭過車。</li>
+<li><code>boolean ride(int fare)</code>：如果餘額 ≥ fare，扣款、記一次搭乘，回傳 <code>true</code>；否則什麼都不改，回傳 <code>false</code>。</li>
+<li><code>void topUp(int amount)</code>：餘額加上 amount。</li>
+<li><code>double averageFare()</code>：回傳<b>成功</b>搭乘的平均車資；從來沒有成功搭乘過就回傳 0.0。</li>
+</ul>
+<p>範例：</p>`,ex:`TransitCard t = new TransitCard(50);
+t.ride(20);          // true，餘額 30
+t.ride(35);          // false，餘額不足，餘額還是 30
+t.topUp(100);        // 餘額 130
+t.ride(35);          // true，餘額 95
+t.averageFare();     // 27.5  ( (20 + 35) / 2 )`,
+rub:['instance variables 都宣告為 private，並且足以記錄餘額、搭乘次數、車資總和','constructor 正確設定初始餘額，並把次數和總和初始化為 0','ride 的方法宣告正確（public boolean ride(int fare)）','ride 正確比較餘額和車資（用 >=）','只有成功時才扣款並更新次數和總和','ride 兩種情況都回傳正確的 boolean','topUp 正確增加餘額','averageFare 用 double 除法（不會被整數除法截掉）','averageFare 在沒有搭乘紀錄時回傳 0.0，不會除以零'],
+ans:`public class TransitCard {
+    private int balance;
+    private int rides;
+    private int totalFare;
+
+    public TransitCard(int initialBalance) {
+        balance = initialBalance;
+        rides = 0;
+        totalFare = 0;
+    }
+
+    public boolean ride(int fare) {
+        if (balance >= fare) {
+            balance -= fare;
+            rides++;
+            totalFare += fare;
+            return true;
+        }
+        return false;
+    }
+
+    public void topUp(int amount) {
+        balance += amount;
+    }
+
+    public double averageFare() {
+        if (rides == 0) return 0.0;
+        return (double) totalFare / rides;
+    }
+}`},
+{id:'board',t:'題目 2 · ArrayList：removeBelow',type:'對應考試的 FRQ 第 3 題（ArrayList 資料處理）',spec:`<p><code>ScoreBoard</code> 類別有一個 instance variable：</p>`,ex:`private ArrayList<Integer> scores;`,spec2:`<p>寫出方法 <code>public int removeBelow(int min)</code>：把 scores 裡所有<b>小於</b> min 的分數刪掉，其他元素的順序不變，並回傳總共刪了幾個。</p><p>例如 scores 是 <code>[70, 45, 45, 90, 30]</code>，呼叫 <code>removeBelow(50)</code> 後，scores 變成 <code>[70, 90]</code>，回傳 3。</p>`,
+rub:['正確走訪整個 scores（索引範圍沒有超出）','用 get 取值並和 min 正確比較（<）','刪除時不會漏掉相鄰的元素（倒著走，或刪除後不要 i++）','正確計算並回傳刪除數量','沒有改變其他元素的順序'],
+ans:`public int removeBelow(int min) {
+    int count = 0;
+    for (int i = scores.size() - 1; i >= 0; i--) {
+        if (scores.get(i) < min) {
+            scores.remove(i);
+            count++;
+        }
+    }
+    return count;
+}`}];
+function drawFrq(){
+  $('frqBody').innerHTML=F.map(f=>{const st=S.frq[f.id]||{};const got=(st.r||[]).filter(Boolean).length;return`<h2>${f.t}</h2><p class="foot">${f.type}</p>
+  <div class="frq"><div class="spec">${f.spec}<pre>${hl(f.ex)}</pre>${f.spec2||''}</div>
+  <div><label for="ta-${f.id}"><b>你的答案</b></label><textarea id="ta-${f.id}" data-f="${f.id}" spellcheck="false" placeholder="在這裡寫 Java 程式碼，會自動存在這台電腦上">${esc(st.code||'')}</textarea>
+  <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center">評分表（寫完再打開） · 目前 <span id="pts-${f.id}" style="margin-left:4px">${got} / ${f.rub.length} 分</span></summary>
+  <div class="rub">${f.rub.map((r,i)=>`<label><input type="checkbox" id="rb-${f.id}-${i}" data-f="${f.id}" data-i="${i}"${st.r&&st.r[i]?' checked':''}><span>${r}</span></label>`).join('')}</div>
+  <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center">參考答案</summary><pre>${hl(f.ans)}</pre></details></details></div></div>`}).join('');
+}
+$('frqBody').addEventListener('input',e=>{const f=e.target.dataset.f;if(!f)return;const st=S.frq[f]=S.frq[f]||{};
+  if(e.target.tagName==='TEXTAREA')st.code=e.target.value;else{st.r=st.r||[];st.r[+e.target.dataset.i]=e.target.checked;const F0=F.find(x=>x.id===f);$('pts-'+f).textContent=st.r.filter(Boolean).length+' / '+F0.rub.length+' 分'}save()});
+
+/* ---------- glossary ---------- */
+const W=[['class','類別','物件的設計圖'],['object / instance','物件 / 實例','用 new 依照類別建出來的東西'],['instance variable','實例變數','每個物件各自有一份的資料'],['constructor','建構子','建立物件時執行，負責設定初始值'],['method','方法','類別裡的函式'],['parameter','參數','方法宣告裡用來接收值的變數'],['argument','引數','呼叫方法時實際傳進去的值'],['return type','回傳型別','方法回傳值的型別，不回傳就是 void'],['primitive type','基本型別','int、double、boolean'],['reference','參考','物件變數存的東西，指向 heap 裡的物件'],['null','空參考','沒有指向任何物件'],['aliasing','別名','兩個變數指向同一個物件'],['encapsulation','封裝','資料設成 private，只透過方法存取'],['accessor / getter','存取方法','回傳資料但不修改'],['mutator / setter','修改方法','修改物件的資料'],['static','靜態','屬於類別，所有物件共用'],['shadowing','遮蔽','區域變數和 instance variable 同名時，蓋過 instance variable'],['scope','作用域','變數在哪個範圍內可以使用'],['overloading','多載','同名方法，但參數不同'],['immutable','不可變','建立後不能修改，例如 String'],['concatenation','串接','用 + 把字串接起來'],['casting','轉型','例如 (int) 3.7'],['integer division','整數除法','int / int，小數捨去'],['short-circuit evaluation','短路求值','&& 和 || 在結果確定後就不看右邊'],['De Morgan\'s law','笛摩根定律','!(a && b) == !a || !b'],['nested loop','巢狀迴圈','迴圈裡面還有迴圈'],['traverse','走訪','一個一個看過所有元素'],['index','索引','從 0 開始的位置編號'],['out of bounds','索引超出範圍','用了 < 0 或 ≥ 長度的索引'],['enhanced for / for-each','加強型 for','for (int v : arr)'],['wrapper class','包裝類別','Integer、Double，把基本型別包成物件'],['autoboxing','自動裝箱','int 和 Integer 之間自動轉換'],['2D array','二維陣列','陣列的陣列，有列和行'],['row-major order','列優先順序','一列一列走訪'],['linear search','線性搜尋','從頭到尾一個一個找'],['selection sort','選擇排序','每次選出最小的放到前面'],['insertion sort','插入排序','把每個元素插入前面已排好的部分'],['precondition','前置條件','呼叫方法前就保證成立的條件，FRQ 可以直接假設'],['postcondition','後置條件','方法執行完後必須成立的條件'],['trace','追蹤','手動一步步執行程式碼']];
+function drawWords(){const q=$('wq').value.trim().toLowerCase();$('wt').tBodies[0].innerHTML=W.filter(w=>!q||w.join(' ').toLowerCase().includes(q)).map(w=>`<tr><td>${esc(w[0])}</td><td>${esc(w[1])}</td><td>${esc(w[2])}</td></tr>`).join('')}
+$('wq').addEventListener('input',drawWords);
+
+/* ---------- routing ---------- */
+/* 學制清單：要加新學制，在這裡加一筆 {id, name}，
+   再加一個 <section class="view" id="v-該id">，hash 用 #該id 開頭即可 */
+const CUR=[{id:'ap',name:'AP'},{id:'ib',name:'IB DP'}];
+function route(){
+  const h=location.hash.slice(1)||'ap';
+  const cur=(CUR.find(c=>h===c.id||h.startsWith(c.id+'-'))||CUR[0]).id;
+  $('cur').innerHTML=CUR.map(c=>`<a href="#${c.id}" role="tab"${c.id===cur?' aria-current="page" aria-selected="true"':' aria-selected="false"'}>${c.name}</a>`).join('');
+  let view=cur,navOn='';
+  if(cur==='ap'){
+    const ui=U.findIndex(u=>u.id===h);
+    view=ui>=0?'unit':h==='ap-frq'?'frq':h==='ap-words'?'words':'home';
+    if(view==='home')drawHome();
+    if(view==='unit')drawUnit(ui);
+    if(view==='frq')drawFrq();
+    if(view==='words')drawWords();
+    navOn=view==='unit'?h:view==='home'?'ap':h;
+  }
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+view));
+  drawNav(navOn);
+  scrollTo(0,0);
+}
+addEventListener('hashchange',route);
+$('resetAll').addEventListener('click',e=>{const b=e.target;if(b.dataset.c){S={ans:{},frq:{}};save();b.textContent='清除所有作答紀錄';delete b.dataset.c;route()}else{b.dataset.c=1;b.textContent='確定要清除嗎？再按一次'}});
+drawTr();route();
+}
+</script>
+</body>
+</html>
