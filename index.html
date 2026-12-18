@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>國際課程 CS 教室</title>
-<meta name="claude:search" content="A bilingual (Traditional Chinese and English) interactive computer science classroom for international curricula, with a header switcher between AP Computer Science A and IB DP Computer Science and a language toggle. A collapsible left sidebar lists all 53 AP CSA topics, one lesson per page, W3Schools-style, with previous and next buttons; each lesson shows a short code excerpt and opens the full Java program in a draggable, resizable floating window. Every lesson has a step-through visualizer driven by a small Java interpreter written in JavaScript: it runs the lesson program one line at a time and shows the stack frames, heap objects with reference arrows, class blueprint cards in UML style, output and a bilingual explanation of each step, and students can edit the code and run it again. The home page tracer uses the same engine with three examples (aliasing, pass by value, polymorphism) and extra teaching notes on key steps. Also multiple-choice quizzes with explanations, free-response practice with a rubric, and a glossary. Pink newspaper-style page with teal and claret accents.">
+<meta name="claude:search" content="A bilingual (Traditional Chinese and English) interactive computer science classroom for international curricula, with a header switcher between AP Computer Science A and IB DP Computer Science and a language toggle. A collapsible left sidebar lists all 53 AP CSA topics, one lesson per page, W3Schools-style, with previous and next buttons; each lesson shows a short code excerpt and opens the full Java program in a draggable, resizable floating window. Every lesson has a step-through visualizer driven by a small Java interpreter written in JavaScript: it runs the lesson program one line at a time and shows the stack frames, heap objects with reference arrows, class blueprint cards in UML style, output and a bilingual explanation of each step, and students can edit the code and run it again. The home page tracer uses the same engine with three examples (aliasing, pass by value, polymorphism) and extra teaching notes on key steps. Also multiple-choice quizzes with explanations, free-response practice with twelve original questions (three of each of the four exam types) whose answers can be run against hidden tests and stepped through, plus a rubric; each lesson also has key points and a quick-check question, and a glossary. Pink newspaper-style page with teal and claret accents.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&family=Noto+Sans+TC:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -128,12 +128,29 @@ select{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border-radiu
 .why b.ok{color:var(--ok)}.why b.no{color:var(--bad)}
 .score{font-size:clamp(40px,6vw,64px);font-weight:800;color:var(--teal);line-height:1}
 .uh{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:end;justify-content:space-between}
-textarea{width:100%;min-height:260px;font:15px/1.5 "JetBrains Mono",monospace;padding:12px;border-radius:8px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+textarea{width:100%;min-height:360px;tab-size:4;font:15px/1.5 "JetBrains Mono",monospace;padding:12px;border-radius:8px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
 .rub label{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer}
 .rub input{width:22px;height:22px;flex:none;margin-top:3px;accent-color:var(--teal)}
 summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;gap:4px}
 .frq{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;margin-bottom:40px}
 @media(max-width:1100px){.frq{grid-template-columns:minmax(0,1fr)}}
+.frq-ok,.frq-bad{margin:12px 0 8px;padding:10px 14px;border-left:4px solid var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--bg));border-radius:0 8px 8px 0}
+.frq-bad{border-left-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--bg))}
+.frq-ok p,.frq-bad p{margin:.4em 0 0}
+.frq-ex{margin-top:6px;font-size:15px}
+.frq-t{width:100%;border-collapse:collapse;font-family:"JetBrains Mono","Noto Sans TC",monospace;font-size:13px}
+.frq-t th{text-align:left;font-family:inherit;color:var(--mute);font-weight:600;padding:4px 8px;border-bottom:1px solid var(--line)}
+.frq-t td{padding:4px 8px;border-bottom:1px solid var(--line);vertical-align:top;white-space:pre-wrap;word-break:break-word}
+.frq-t tr.ok td:first-child{color:var(--ok);font-weight:700}
+.frq-t tr.no td{background:color-mix(in srgb,var(--bad) 8%,transparent)}
+.frq-t tr.no td:first-child{color:var(--bad);font-weight:700}
+.spec h3{margin:1.1em 0 .3em}
+.keypts{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--claret);border-radius:0 12px 12px 0;padding:6px 20px 10px;margin:20px 0;max-width:80ch}
+.keypts h2{font-size:1.1em;margin:.6em 0 .2em;color:var(--claret)}
+.keypts ul{margin:.3em 0;padding-left:1.2em}
+.keypts li{margin:.35em 0}
+.chk{margin-top:28px;max-width:80ch}
+.frq-h{margin-top:44px}
 .spec{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 20px}
 table{border-collapse:collapse;width:100%}
 th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
@@ -368,9 +385,12 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
 <script src="ap-content-34.js"></script>
 <script src="ap-content-oop.js"></script>
 <script src="ap-content-viz.js"></script>
+<script src="ap-more-12.js"></script>
+<script src="ap-more-34.js"></script>
 <script src="java-interp.js"></script>
 <script src="java-viz.js"></script>
 <script src="home-tracer.js"></script>
+<script src="ap-frq.js"></script>
 <script>
 {
 let lang=document.documentElement.lang==='en'?'en':'zh';
@@ -383,8 +403,8 @@ const $=id=>document.getElementById(id);
 
 /* ---------- 介面文字 UI strings ---------- */
 const UI={
-zh:{obj:'物件',noVar:'還沒有變數',noObj:'還沒有物件',step:(i,n)=>`第 ${i} / ${n} 步`,weight:'考試佔比 約',corr:(o,n,w)=>`答對 ${o} / ${n} 題${w?`，答錯 ${w} 題`:''}`,quiz:'陷阱與練習題',trap:'常見陷阱（特別是學過 C++ 或 Python 的人）',quizIntro:'選了就會顯示詳解。答錯的題目請先回去讀左邊的講解，再按最下面的按鈕重做。',redo:'重做本單元',unitScore:'本單元答對題數',qn:i=>`第 ${i} 題`,right:'答對了',wrong:a=>`答錯了，正確答案是 ${a}`,frqLead:'先自己在框框裡寫，寫完再打開評分表逐項勾選。考試時是用電腦打字，但沒有編譯器幫你抓錯，所以要練到不靠編譯器也寫得對。',yours:'你的答案',ph:'在這裡寫 Java 程式碼，會自動存在這台電腦上',rub:'評分表（寫完再打開） · 目前',pts:'分',sol:'參考答案',frqG:'FRQ 練習',start:'開始',tools:'工具',home:'總覽與程式追蹤器',words:'中英術語對照',wsearch:'搜尋中文或英文',wth:'說明',reset:'清除所有作答紀錄',resetQ:'確定要清除嗎？再按一次',title:'國際課程 CS 教室',fullBtn:'看完整程式',fullHint:'上面是精簡版；完整程式可以直接編譯執行，視窗可以拖動和縮放。',fullTitle:'完整程式',vizH:'逐步執行：看程式怎麼跑',vizLead:'按「下一步」一次執行一行。左邊亮起來的是剛執行完的那一行；右邊是電腦的記憶體：Stack 放正在執行的方法和它的變數，Heap 放用 new 建出來的物件，箭頭就是「參考」。黃色標記是這一步改變的地方。也可以按「改改看」修改程式再執行。',predict:'先猜猜看',ask:'改改看'},
-en:{obj:'object',noVar:'No variables yet',noObj:'No objects yet',step:(i,n)=>`Step ${i} of ${n}`,weight:'About',corr:(o,n,w)=>`${o} / ${n} correct${w?`, ${w} wrong`:''}`,quiz:'Pitfalls and practice',trap:'Common pitfalls (especially if you learned C++ or Python first)',quizIntro:'Pick an answer to see the explanation. If you get one wrong, reread the lessons in the sidebar, then use the button at the bottom to try again.',redo:'Redo this unit',unitScore:'Correct in this unit',qn:i=>`Question ${i}`,right:'Correct',wrong:a=>`Not quite. The answer is ${a}`,frqLead:'Write your answer in the box first, then open the rubric and check each point. The exam is typed, but there is no compiler to catch mistakes, so practise writing code that is right without one.',yours:'Your answer',ph:'Write your Java code here. It is saved on this computer automatically.',rub:'Scoring rubric (open after writing) · now',pts:'pts',sol:'Sample solution',frqG:'FRQ practice',start:'Start',tools:'Tools',home:'Overview and code tracer',words:'Glossary',wsearch:'Search in English or Chinese',wth:'Meaning',reset:'Clear all saved answers',resetQ:'Clear everything? Press again',title:'International CS Classroom',fullBtn:'View full program',fullHint:'Above is a short excerpt. The full program compiles and runs as is; you can drag and resize its window.',fullTitle:'Full program',vizH:'Step through: watch the program run',vizLead:'Press Next to run one line at a time. On the left, the highlighted line is the one that just ran. On the right is the computer’s memory: the Stack holds the running methods and their variables, the Heap holds the objects created with new, and the arrows are references. Yellow marks what changed in this step. You can also press Edit to change the program and run it again.',predict:'Predict first',ask:'Try changing it'}};
+zh:{obj:'物件',noVar:'還沒有變數',noObj:'還沒有物件',step:(i,n)=>`第 ${i} / ${n} 步`,weight:'考試佔比 約',corr:(o,n,w)=>`答對 ${o} / ${n} 題${w?`，答錯 ${w} 題`:''}`,quiz:'陷阱與練習題',trap:'常見陷阱（特別是學過 C++ 或 Python 的人）',quizIntro:'選了就會顯示詳解。答錯的題目請先回去讀左邊的講解，再按最下面的按鈕重做。',redo:'重做本單元',unitScore:'本單元答對題數',qn:i=>`第 ${i} 題`,right:'答對了',wrong:a=>`答錯了，正確答案是 ${a}`,frqLead:'先自己在框框裡寫，寫完再打開評分表逐項勾選。考試時是用電腦打字，但沒有編譯器幫你抓錯，所以要練到不靠編譯器也寫得對。',yours:'你的答案',ph:'在這裡寫 Java 程式碼，會自動存在這台電腦上',rub:'評分表（寫完再打開） · 目前',pts:'分',sol:'參考答案',frqG:'FRQ 練習',start:'開始',tools:'工具',home:'總覽與程式追蹤器',words:'中英術語對照',wsearch:'搜尋中文或英文',wth:'說明',reset:'清除所有作答紀錄',resetQ:'確定要清除嗎？再按一次',title:'國際課程 CS 教室',fullBtn:'看完整程式',fullHint:'上面是精簡版；完整程式可以直接編譯執行，視窗可以拖動和縮放。',fullTitle:'完整程式',vizH:'逐步執行：看程式怎麼跑',vizLead:'按「下一步」一次執行一行。左邊亮起來的是剛執行完的那一行；右邊是電腦的記憶體：Stack 放正在執行的方法和它的變數，Heap 放用 new 建出來的物件，箭頭就是「參考」。黃色標記是這一步改變的地方。也可以按「改改看」修改程式再執行。',predict:'先猜猜看',ask:'改改看',keyPts:'重點整理',chkH:'隨堂小測',chkLbl:'選一個答案，馬上看詳解',frqAll:'題型說明與題目總覽',frqHome:'正式考試有 4 題 FRQ，題型固定，每題 90 分鐘裡大約分到 22 分鐘。這裡每種題型各有 3 題原創練習。寫完先按「執行測試」，用隱藏的測試資料檢查你的答案；再打開評分表照考試的標準自己給分。測試全過不代表滿分：評分表也會看寫法，例如 instance variable 有沒有寫 private。',selfScore:'自評',testsShort:'測試',runTests:'▶ 執行測試',stepMine:'逐步執行我的答案',stepMineLead:'把你的答案放進測試程式裡，一步一步執行。可以看到每個變數怎麼變，找出哪一步開始和你想的不一樣。',starterBtn:'清空重寫',testNote:'測試會把你的答案放進題目的類別裡執行。正式考試沒有這個功能，最後一定要練到不靠測試也寫得對。',cerr:'編譯錯誤',yourLine:n=>`你的答案第 ${n} 行`,cerrTpl:'錯誤出現在測試程式呼叫你的方法的地方。請檢查方法名稱、參數型別、回傳型別，以及 static 是否和題目一樣。',allPass:'全部測試都通過了！接著打開評分表，檢查寫法有沒有符合每一項。',passN:(a,b)=>`通過 ${a} / ${b} 個測試。紅色那幾行是結果不一樣的地方，可以按「逐步執行我的答案」追蹤看看。`,tooLong:'執行太多步，停下來了。很可能是無窮迴圈：檢查迴圈的條件和更新。',rtErr:'執行到一半出現錯誤：',expect:'正確結果',yourOut:'你的結果',noOut:'（沒有印出來）'},
+en:{obj:'object',noVar:'No variables yet',noObj:'No objects yet',step:(i,n)=>`Step ${i} of ${n}`,weight:'About',corr:(o,n,w)=>`${o} / ${n} correct${w?`, ${w} wrong`:''}`,quiz:'Pitfalls and practice',trap:'Common pitfalls (especially if you learned C++ or Python first)',quizIntro:'Pick an answer to see the explanation. If you get one wrong, reread the lessons in the sidebar, then use the button at the bottom to try again.',redo:'Redo this unit',unitScore:'Correct in this unit',qn:i=>`Question ${i}`,right:'Correct',wrong:a=>`Not quite. The answer is ${a}`,frqLead:'Write your answer in the box first, then open the rubric and check each point. The exam is typed, but there is no compiler to catch mistakes, so practise writing code that is right without one.',yours:'Your answer',ph:'Write your Java code here. It is saved on this computer automatically.',rub:'Scoring rubric (open after writing) · now',pts:'pts',sol:'Sample solution',frqG:'FRQ practice',start:'Start',tools:'Tools',home:'Overview and code tracer',words:'Glossary',wsearch:'Search in English or Chinese',wth:'Meaning',reset:'Clear all saved answers',resetQ:'Clear everything? Press again',title:'International CS Classroom',fullBtn:'View full program',fullHint:'Above is a short excerpt. The full program compiles and runs as is; you can drag and resize its window.',fullTitle:'Full program',vizH:'Step through: watch the program run',vizLead:'Press Next to run one line at a time. On the left, the highlighted line is the one that just ran. On the right is the computer’s memory: the Stack holds the running methods and their variables, the Heap holds the objects created with new, and the arrows are references. Yellow marks what changed in this step. You can also press Edit to change the program and run it again.',predict:'Predict first',ask:'Try changing it',keyPts:'Key points',chkH:'Quick check',chkLbl:'Pick an answer to see the explanation',frqAll:'Question types and overview',frqHome:'The exam has 4 FRQs of fixed types, with about 22 minutes each out of 90. Here there are 3 original practice questions of each type. When you finish, press Run tests to check your answer against hidden test data, then open the rubric and score yourself the way the exam does. Passing every test is not a full score: the rubric also checks how you wrote it, for example whether instance variables are private.',selfScore:'Self-score',testsShort:'Tests',runTests:'▶ Run tests',stepMine:'Step through my answer',stepMineLead:'Your answer is placed in the test program and run one step at a time, so you can watch every variable and find where it stops doing what you expect.',starterBtn:'Start over',testNote:'The tests run your answer inside the question’s class. The real exam has no such tool, so practise until you get it right without the tests.',cerr:'Compile-time error',yourLine:n=>`line ${n} of your answer`,cerrTpl:'The error is where the test program calls your method. Check that the method name, parameter types, return type and static match the question.',allPass:'All tests pass! Now open the rubric and check your code against each point.',passN:(a,b)=>`${a} of ${b} tests pass. The red rows are where the results differ; press Step through my answer to trace them.`,tooLong:'Stopped after too many steps. This is probably an infinite loop: check the loop condition and update.',rtErr:'An error occurred while running:',expect:'Expected',yourOut:'Your result',noOut:'(nothing printed)'}};
 const t=k=>UI[lang][k];
 const CE={zh:'編譯錯誤',en:'Compile-time error'};
 
@@ -430,7 +450,8 @@ function drawHome(){
 /* ---------- 課程頁與練習題 lessons & quizzes ---------- */
 function drawLesson(ui,j){
   const u=U[ui],l=u.lessons[j];
-  $('page').innerHTML=`<span class="foot">${u.extra?T(u.tag):`Unit ${ui+1} · ${u.t}${lang==='zh'?`（${u.zh}）`:''}${j===0?` · ${t('weight')} ${u.w}`:''}`}</span><h1>${l.n} ${T(l.h)}</h1>${u.extra&&j===0?`<p class="lead">${T(u.intro)}</p>`:''}<p>${T(l.p)}</p><pre>${hl(T(l.code))}</pre>${l.full?`<div class="full"><button class="pri" data-full="${ui}-${j}">${t('fullBtn')}</button><span>${t('fullHint')}</span></div>`:''}${runSrc(l)?`<section class="jvs"><h2>${t('vizH')}</h2><p>${t('vizLead')}</p>${l.pr?`<div class="jv-q"><b>${t('predict')}</b>${T(l.pr)}</div>`:''}<div id="jvHost"></div>${l.ask?`<div class="jv-q"><b>${t('ask')}</b>${T(l.ask)}</div>`:''}</section>`:''}`;
+  $('page').innerHTML=`<span class="foot">${u.extra?T(u.tag):`Unit ${ui+1} · ${u.t}${lang==='zh'?`（${u.zh}）`:''}${j===0?` · ${t('weight')} ${u.w}`:''}`}</span><h1>${l.n} ${T(l.h)}</h1>${u.extra&&j===0?`<p class="lead">${T(u.intro)}</p>`:''}<p>${T(l.p)}</p><pre>${hl(T(l.code))}</pre>${l.full?`<div class="full"><button class="pri" data-full="${ui}-${j}">${t('fullBtn')}</button><span>${t('fullHint')}</span></div>`:''}${l.pts?`<div class="keypts"><h2>${t('keyPts')}</h2><ul>${T(l.pts).map(x=>`<li>${x}</li>`).join('')}</ul></div>`:''}${runSrc(l)?`<section class="jvs"><h2>${t('vizH')}</h2><p>${t('vizLead')}</p>${l.pr?`<div class="jv-q"><b>${t('predict')}</b>${T(l.pr)}</div>`:''}<div id="jvHost"></div>${l.ask?`<div class="jv-q"><b>${t('ask')}</b>${T(l.ask)}</div>`:''}</section>`:''}${l.chk?`<section class="chk"><h2>${t('chkH')}</h2><div id="chkQ">${qHTML({id:'chk-'+l.n},l.chk,0,t('chkLbl'))}</div></section>`:''}`;
+  if(l.chk)$('chkQ').onclick=e=>{const b=e.target.closest('button[data-o]');if(!b)return;const id=b.dataset.q;if(id in S.ans)return;S.ans[id]=+b.dataset.o;save();$('chkQ').innerHTML=qHTML({id:'chk-'+l.n},l.chk,0,t('chkLbl'))};
   const src=runSrc(l);
   if(src)JV.mount($('jvHost'),{src,key:hashOf(l)+(l.run||l.full?'':'-'+lang),lang:()=>lang,hl,input:l.input,files:l.files,start:+(/~(\d+)$/.exec(location.hash)||[])[1]||0});
 }
@@ -463,9 +484,9 @@ $('winCopy').addEventListener('click',e=>{const b=e.currentTarget;navigator.clip
   const up=()=>{mode=null};
   for(const[el,m]of[[$('winBar'),'move'],[$('winGrip'),'size']]){el.addEventListener('pointerdown',e=>down(m,e));el.addEventListener('pointermove',move);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)}
 }
-function qHTML(u,q,i){
+function qHTML(u,q,i,label){
   const id=u.id+'-'+i,ch=S.ans[id],done=ch!==undefined;
-  return`<div class="q"><span class="qn">${t('qn')(i+1)}</span><p style="margin:.2em 0 .4em"><b>${esc(T(q.q))}</b></p>${q.code?`<pre>${hl(T(q.code))}</pre>`:''}<div class="opts">${q.o.map((o,j)=>`<button data-q="${id}" data-o="${j}"${done?' disabled':''} class="${done&&j===q.a?'ok':done&&j===ch?'no':''}">${'ABCD'[j]}. ${esc(T(o))}</button>`).join('')}</div>${done?`<div class="why"><b class="${ch===q.a?'ok':'no'}">${ch===q.a?t('right'):t('wrong')('ABCD'[q.a])}</b><p>${esc(T(q.why))}</p></div>`:''}</div>`;
+  return`<div class="q"><span class="qn">${label||t('qn')(i+1)}</span><p style="margin:.2em 0 .4em"><b>${esc(T(q.q))}</b></p>${q.code?`<pre>${hl(T(q.code))}</pre>`:''}<div class="opts">${q.o.map((o,j)=>`<button data-q="${id}" data-o="${j}"${done?' disabled':''} class="${done&&j===q.a?'ok':done&&j===ch?'no':''}">${'ABCD'[j]}. ${esc(T(o))}</button>`).join('')}</div>${done?`<div class="why"><b class="${ch===q.a?'ok':'no'}">${ch===q.a?t('right'):t('wrong')('ABCD'[q.a])}</b><p>${esc(T(q.why))}</p></div>`:''}</div>`;
 }
 function drawQuiz(ui){
   const u=U[ui],s=stat(u);
@@ -478,95 +499,51 @@ function drawQuiz(ui){
   $('redo').onclick=()=>{u.qs.forEach((q,i)=>delete S.ans[u.id+'-'+i]);save();drawQuiz(ui);drawSide()};
 }
 
-/* ---------- FRQ ---------- */
-const F=[
-{id:'card',t:{zh:'Class Design：TransitCard',en:'Class Design: TransitCard'},type:{zh:'對應考試的 FRQ 第 2 題（Class Design）',en:'Matches FRQ 2 on the exam (Class Design)'},
-spec:{zh:`<p>寫一個完整的 <code>TransitCard</code> 類別，模擬一張搭捷運用的儲值卡。</p>
-<ul>
-<li><code>TransitCard(int initialBalance)</code>：建立一張卡，餘額是 initialBalance，還沒有搭過車。</li>
-<li><code>boolean ride(int fare)</code>：如果餘額 ≥ fare，扣款、記一次搭乘，回傳 <code>true</code>；否則什麼都不改，回傳 <code>false</code>。</li>
-<li><code>void topUp(int amount)</code>：餘額加上 amount。</li>
-<li><code>double averageFare()</code>：回傳<b>成功</b>搭乘的平均車資；從來沒有成功搭乘過就回傳 0.0。</li>
-</ul>
-<p>範例：</p>`,en:`<p>Write the complete <code>TransitCard</code> class, which models a stored-value card for the metro.</p>
-<ul>
-<li><code>TransitCard(int initialBalance)</code>: creates a card with the given balance and no rides yet.</li>
-<li><code>boolean ride(int fare)</code>: if the balance is at least fare, deducts it, records one ride and returns <code>true</code>; otherwise changes nothing and returns <code>false</code>.</li>
-<li><code>void topUp(int amount)</code>: adds amount to the balance.</li>
-<li><code>double averageFare()</code>: returns the average fare of <b>successful</b> rides, or 0.0 if there have been none.</li>
-</ul>
-<p>Example:</p>`},
-ex:{zh:`TransitCard t = new TransitCard(50);
-t.ride(20);          // true，餘額 30
-t.ride(35);          // false，餘額不足，餘額還是 30
-t.topUp(100);        // 餘額 130
-t.ride(35);          // true，餘額 95
-t.averageFare();     // 27.5  ( (20 + 35) / 2 )`,en:`TransitCard t = new TransitCard(50);
-t.ride(20);          // true, balance 30
-t.ride(35);          // false, not enough, balance still 30
-t.topUp(100);        // balance 130
-t.ride(35);          // true, balance 95
-t.averageFare();     // 27.5  ( (20 + 35) / 2 )`},
-rub:{zh:['instance variables 都宣告為 private，並且足以記錄餘額、搭乘次數、車資總和','constructor 正確設定初始餘額，並把次數和總和初始化為 0','ride 的方法宣告正確（public boolean ride(int fare)）','ride 正確比較餘額和車資（用 >=）','只有成功時才扣款並更新次數和總和','ride 兩種情況都回傳正確的 boolean','topUp 正確增加餘額','averageFare 用 double 除法（不會被整數除法截掉）','averageFare 在沒有搭乘紀錄時回傳 0.0，不會除以零'],
-en:['Instance variables are all private and enough to track balance, number of rides and total fares','Constructor sets the initial balance and initialises the count and total to 0','ride has the correct header (public boolean ride(int fare))','ride compares balance and fare correctly (>=)','Balance, count and total change only on a successful ride','ride returns the correct boolean in both cases','topUp adds to the balance correctly','averageFare uses double division (not truncated by integer division)','averageFare returns 0.0 when there are no rides, with no division by zero']},
-ans:`public class TransitCard {
-    private int balance;
-    private int rides;
-    private int totalFare;
-
-    public TransitCard(int initialBalance) {
-        balance = initialBalance;
-        rides = 0;
-        totalFare = 0;
-    }
-
-    public boolean ride(int fare) {
-        if (balance >= fare) {
-            balance -= fare;
-            rides++;
-            totalFare += fare;
-            return true;
-        }
-        return false;
-    }
-
-    public void topUp(int amount) {
-        balance += amount;
-    }
-
-    public double averageFare() {
-        if (rides == 0) return 0.0;
-        return (double) totalFare / rides;
-    }
-}`},
-{id:'board',t:{zh:'ArrayList：removeBelow',en:'ArrayList: removeBelow'},type:{zh:'對應考試的 FRQ 第 3 題（ArrayList 資料處理）',en:'Matches FRQ 3 on the exam (data analysis with ArrayList)'},
-spec:{zh:`<p><code>ScoreBoard</code> 類別有一個 instance variable：</p>`,en:`<p>The <code>ScoreBoard</code> class has one instance variable:</p>`},
-ex:`private ArrayList<Integer> scores;`,
-spec2:{zh:`<p>寫出方法 <code>public int removeBelow(int min)</code>：把 scores 裡所有<b>小於</b> min 的分數刪掉，其他元素的順序不變，並回傳總共刪了幾個。</p><p>例如 scores 是 <code>[70, 45, 45, 90, 30]</code>，呼叫 <code>removeBelow(50)</code> 後，scores 變成 <code>[70, 90]</code>，回傳 3。</p>`,en:`<p>Write <code>public int removeBelow(int min)</code>, which removes every score <b>less than</b> min from scores, keeps the remaining elements in order, and returns how many were removed.</p><p>For example, if scores is <code>[70, 45, 45, 90, 30]</code>, then after <code>removeBelow(50)</code> scores is <code>[70, 90]</code> and the method returns 3.</p>`},
-rub:{zh:['正確走訪整個 scores（索引範圍沒有超出）','用 get 取值並和 min 正確比較（<）','刪除時不會漏掉相鄰的元素（倒著走，或刪除後不要 i++）','正確計算並回傳刪除數量','沒有改變其他元素的順序'],
-en:['Traverses all of scores without going out of bounds','Uses get and compares with min correctly (<)','Does not skip adjacent elements when removing (go backwards, or don’t i++ after a removal)','Counts and returns the number removed','Keeps the other elements in their original order']},
-ans:`public int removeBelow(int min) {
-    int count = 0;
-    for (int i = scores.size() - 1; i >= 0; i--) {
-        if (scores.get(i) < min) {
-            scores.remove(i);
-            count++;
-        }
-    }
-    return count;
-}`}];
-function drawFrq(fi){
-  const f=F[fi],st=S.frq[f.id]||{},got=(st.r||[]).filter(Boolean).length,rub=T(f.rub);
-  $('page').innerHTML=`<span class="foot">${t('frqG')} · ${T(f.type)}</span><h1>${T(f.t)}</h1>
+/* ---------- FRQ：題目在 ap-frq.js；作答可以用 java-interp.js 跑隱藏的測試 ---------- */
+const F=window.AP_FRQ,FT=window.AP_FRQ_TYPES,MARK='/*ANSWER*/';
+const frqSrc=(f,code)=>f.tpl.replace(MARK,()=>code);
+const frqExp=new Map();   // 參考答案的輸出（預期結果）
+function frqLines(R){const L=R.steps[R.steps.length-1];return L&&L.out?L.out.replace(/\n$/,'').split('\n'):[]}
+function frqTest(f,code){
+  if(!frqExp.has(f.id))frqExp.set(f.id,frqLines(JInterp.run(frqSrc(f,f.ans),{limit:40000})).filter(x=>!/^Exception in thread/.test(x)));
+  const exp=frqExp.get(f.id),R=JInterp.run(frqSrc(f,code),{limit:40000});
+  const off=f.tpl.slice(0,f.tpl.indexOf(MARK)).split('\n').length,n=code.split('\n').length;
+  if(R.cerr){const ln=R.cerr.line,mine=ln>=off&&ln<off+n;return{cerr:R.cerr,line:mine?ln-off+1:0,exp}}
+  const L=R.steps[R.steps.length-1],got=frqLines(R).filter(x=>!/^Exception in thread/.test(x));
+  return{exp,got,rows:exp.map((e,k)=>({e,g:got[k],ok:got[k]===e})),err:L&&L.err?L.note:null,limit:R.limit};
+}
+function frqResHTML(f,r){
+  if(r.cerr)return`<div class="frq-bad"><b>${t('cerr')}${r.line?'（'+t('yourLine')(r.line)+'）':''}</b>：${r.cerr.msg[lang]||r.cerr.msg.zh}${r.line?'':`<p>${t('cerrTpl')}</p>`}</div>`;
+  const ok=r.rows.filter(x=>x.ok).length,all=ok===r.rows.length&&!r.err;
+  return`<div class="${all?'frq-ok':'frq-bad'}"><b>${all?t('allPass'):t('passN')(ok,r.rows.length)}</b>${r.err?`<p>${r.limit?t('tooLong'):t('rtErr')}</p><div class="frq-ex">${r.err[lang]||r.err.zh}</div>`:''}</div>
+  <div class="scroll"><table class="frq-t"><thead><tr><th></th><th>${t('expect')}</th><th>${t('yourOut')}</th></tr></thead><tbody>${r.rows.map(x=>`<tr class="${x.ok?'ok':'no'}"><td>${x.ok?'✓':'✗'}</td><td>${esc(x.e)}</td><td>${x.g==null?`<i>${t('noOut')}</i>`:esc(x.g)}</td></tr>`).join('')}</tbody></table></div>`;
+}
+function drawFrqHome(){
+  $('page').innerHTML=`<h1>${t('frqG')}</h1><p class="lead">${t('frqHome')}</p>${FT.map(ty=>`<h2 class="frq-h">${T(ty.t)}</h2><p>${T(ty.d)}</p><div class="units">${F.filter(f=>f.q===ty.q).map(f=>{const st=S.frq[f.id]||{},got=(st.r||[]).filter(Boolean).length,rl=T(f.rub).length;return`<a class="unit" href="#ap-frq-${f.id}"><span class="w">Q${f.q} · ${f.pts} ${t('pts')}</span><b>${esc(T(f.t))}</b><div class="prog"><i style="width:${got/rl*100}%"></i></div><span class="pt">${t('selfScore')} ${got} / ${rl}${st.pass!=null?` · ${t('testsShort')} ${st.pass}`:''}</span></a>`}).join('')}</div>`).join('')}`;
+}
+function drawFrq(id){
+  const f=F.find(x=>x.id===id),ty=FT[f.q-1],st=S.frq[f.id]||{},got=(st.r||[]).filter(Boolean).length,rub=T(f.rub);
+  const code=st.code!=null&&st.code.trim()?st.code:f.starter;
+  $('page').innerHTML=`<span class="foot">${t('frqG')} · ${T(ty.t)} · ${f.pts} ${t('pts')}</span><h1>${esc(T(f.t))}</h1>
   <p class="lead">${t('frqLead')}</p>
-  <div class="frq"><div class="spec">${T(f.spec)}<pre>${hl(T(f.ex))}</pre>${T(f.spec2)}</div>
-  <div><label for="ta-${f.id}"><b>${t('yours')}</b></label><textarea id="ta-${f.id}" data-f="${f.id}" spellcheck="false" placeholder="${t('ph')}">${esc(st.code||'')}</textarea>
+  <div class="frq"><div class="spec">${T(f.spec)}<pre>${hl(T(f.given))}</pre>${T(f.spec2)}</div>
+  <div><label for="ta-${f.id}"><b>${t('yours')}</b></label><textarea id="ta-${f.id}" data-f="${f.id}" spellcheck="false" placeholder="${t('ph')}">${esc(code)}</textarea>
+  <div class="ctl"><button class="pri" id="frqRun">${t('runTests')}</button><button id="frqStep">${t('stepMine')}</button><button id="frqReset">${t('starterBtn')}</button></div>
+  <p class="foot">${t('testNote')}</p>
+  <div id="frqRes"></div>
   <details style="margin-top:12px"><summary>${t('rub')} <span id="pts-${f.id}">${got} / ${rub.length} ${t('pts')}</span></summary>
   <div class="rub">${rub.map((r,i)=>`<label><input type="checkbox" id="rb-${f.id}-${i}" data-f="${f.id}" data-i="${i}"${st.r&&st.r[i]?' checked':''}><span>${esc(r)}</span></label>`).join('')}</div>
-  <details style="margin-top:12px"><summary>${t('sol')}</summary><pre>${hl(f.ans)}</pre></details></details></div></div>`;
+  <details style="margin-top:12px"><summary>${t('sol')}</summary><pre>${hl(f.ans)}</pre></details></details></div></div>
+  <section class="jvs" id="frqVizS" hidden><h2>${t('stepMine')}</h2><p>${t('stepMineLead')}</p><div id="frqViz"></div></section>`;
+  const ta=$('ta-'+f.id);
+  $('frqRun').onclick=()=>{const r=frqTest(f,ta.value);$('frqRes').innerHTML=frqResHTML(f,r);const s=S.frq[f.id]=S.frq[f.id]||{};s.code=ta.value;s.pass=r.cerr?`0/${r.exp.length}`:`${r.rows.filter(x=>x.ok).length}/${r.rows.length}`;save()};
+  $('frqStep').onclick=()=>{const src=frqSrc(f,ta.value);$('frqVizS').hidden=false;JV.mount($('frqViz'),{src,key:'frq-'+f.id+'-'+src.length+'-'+src.slice(-60),lang:()=>lang,hl});$('frqVizS').scrollIntoView({behavior:'smooth',block:'start'})};
+  $('frqReset').onclick=e=>{const b=e.currentTarget;if(!b.dataset.c){b.dataset.c=1;b.textContent=t('resetQ');return}ta.value=f.starter;const s=S.frq[f.id]=S.frq[f.id]||{};s.code=f.starter;save();b.textContent=t('starterBtn');delete b.dataset.c};
 }
 $('page').addEventListener('input',e=>{const f=e.target.dataset.f;if(!f)return;const st=S.frq[f]=S.frq[f]||{};
   if(e.target.tagName==='TEXTAREA')st.code=e.target.value;else{st.r=st.r||[];st.r[+e.target.dataset.i]=e.target.checked;const F0=F.find(x=>x.id===f);$('pts-'+f).textContent=st.r.filter(Boolean).length+' / '+T(F0.rub).length+' '+t('pts')}save()});
+/* 作答區按 Tab 縮排，不要跳走 */
+$('page').addEventListener('keydown',e=>{if(e.key!=='Tab'||e.target.tagName!=='TEXTAREA'||!e.target.dataset.f||e.shiftKey)return;e.preventDefault();const ta=e.target,s=ta.selectionStart;ta.setRangeText('    ',s,ta.selectionEnd,'end');ta.dispatchEvent(new Event('input',{bubbles:true}))});
 
 /* ---------- 術語 glossary: [English, 中文, 中文說明, English meaning] ---------- */
 const W=[['class','類別','物件的設計圖','A blueprint for objects'],['object / instance','物件 / 實例','用 new 依照類別建出來的東西','Something created from a class with new'],['instance variable','實例變數','每個物件各自有一份的資料','Data each object has its own copy of'],['constructor','建構子','建立物件時執行，負責設定初始值','Runs when an object is created and sets initial values'],['method','方法','類別裡的函式','A function that belongs to a class'],['parameter','參數','方法宣告裡用來接收值的變數','A variable in a method header that receives a value'],['argument','引數','呼叫方法時實際傳進去的值','The actual value passed when calling a method'],['return type','回傳型別','方法回傳值的型別，不回傳就是 void','The type of value a method returns; void if none'],['primitive type','基本型別','int、double、boolean','int, double, boolean'],['reference','參考','物件變數存的東西，指向 heap 裡的物件','What an object variable holds: a pointer to an object on the heap'],['null','空參考','沒有指向任何物件','Refers to no object'],['aliasing','別名','兩個變數指向同一個物件','Two variables referring to the same object'],['encapsulation','封裝','資料設成 private，只透過方法存取','Keeping data private and accessing it only through methods'],['accessor / getter','存取方法','回傳資料但不修改','Returns data without changing it'],['mutator / setter','修改方法','修改物件的資料','Changes an object’s data'],['static','靜態','屬於類別，所有物件共用','Belongs to the class and is shared by all objects'],['shadowing','遮蔽','區域變數和 instance variable 同名時，蓋過 instance variable','A local variable or parameter hiding an instance variable with the same name'],['scope','作用域','變數在哪個範圍內可以使用','Where in the code a variable can be used'],['overloading','多載','同名方法，但參數不同','Methods with the same name but different parameters'],['immutable','不可變','建立後不能修改，例如 String','Cannot be changed after creation, like String'],['concatenation','串接','用 + 把字串接起來','Joining strings with +'],['casting','轉型','例如 (int) 3.7','Converting a type, e.g. (int) 3.7'],['integer division','整數除法','int / int，小數捨去','int / int; the fractional part is dropped'],['short-circuit evaluation','短路求值','&& 和 || 在結果確定後就不看右邊','&& and || stop once the result is known'],['De Morgan’s law','笛摩根定律','!(a && b) == !a || !b','!(a && b) == !a || !b'],['nested loop','巢狀迴圈','迴圈裡面還有迴圈','A loop inside another loop'],['traverse','走訪','一個一個看過所有元素','Visit every element in turn'],['index','索引','從 0 開始的位置編號','A position number starting at 0'],['out of bounds','索引超出範圍','用了 < 0 或 ≥ 長度的索引','Using an index below 0 or at least the length'],['enhanced for / for-each','加強型 for','for (int v : arr)','for (int v : arr)'],['wrapper class','包裝類別','Integer、Double，把基本型別包成物件','Integer, Double: object versions of primitives'],['autoboxing','自動裝箱','int 和 Integer 之間自動轉換','Automatic conversion between int and Integer'],['2D array','二維陣列','陣列的陣列，有列和行','An array of arrays, with rows and columns'],['row-major order','列優先順序','一列一列走訪','Visiting a 2D array one row at a time'],['linear search','線性搜尋','從頭到尾一個一個找','Checking each element from start to end'],['selection sort','選擇排序','每次選出最小的放到前面','Repeatedly move the smallest remaining element to the front'],['insertion sort','插入排序','把每個元素插入前面已排好的部分','Insert each element into the sorted part before it'],['precondition','前置條件','呼叫方法前就保證成立的條件，FRQ 可以直接假設','Guaranteed true before a method is called; you may assume it in FRQs'],['postcondition','後置條件','方法執行完後必須成立的條件','Must be true after the method finishes'],['trace','追蹤','手動一步步執行程式碼','Run code by hand, step by step'],['inheritance','繼承','子類別自動擁有父類別的方法（is-a）','A subclass gets the methods of its superclass (is-a)'],['superclass / subclass','父類別 / 子類別','被繼承的類別 / 繼承別人的類別','The class inherited from / the class that inherits'],['override','覆寫','子類別用相同簽章重新定義父類別的方法','A subclass redefines a superclass method with the same signature'],['polymorphism','多型','同一個呼叫，依物件實際型別執行不同版本','One call runs different versions depending on the actual object type'],['abstract class','抽象類別','不能 new，可以有抽象方法','Cannot be instantiated; may have abstract methods'],['interface','介面','只規定要有哪些方法；用 implements 實作','Lists required methods; classes implement it'],['composition','組合','整體建立並擁有零件（has-a）','The whole creates and owns its parts (has-a)'],['aggregation','聚合','整體參考獨立存在的物件（has-a）','The whole refers to objects that exist independently (has-a)'],['UML class diagram','UML 類別圖','用三格方框畫出類別的屬性和方法','A three-part box showing a class’s attributes and methods']];
@@ -587,11 +564,11 @@ const CUR=[
   ...U.map((u,ui)=>({g:u.extra?u.tag:`Unit ${ui+1} · ${u.t}`,u,items:[
     ...u.lessons.map((l,j)=>({h:hashOf(l),n:l.n,t:l.h,v:'page',r:()=>drawLesson(ui,j)})),
     {h:`ap-${ui+1}-quiz`,t:{zh:UI.zh.quiz,en:UI.en.quiz},v:'page',r:()=>drawQuiz(ui)}]})),
-  {g:{zh:UI.zh.frqG,en:UI.en.frqG},items:F.map((f,i)=>({h:'ap-frq-'+(i+1),t:f.t,v:'page',r:()=>drawFrq(i)}))},
+  {g:{zh:UI.zh.frqG,en:UI.en.frqG},items:[{h:'ap-frq',t:{zh:UI.zh.frqAll,en:UI.en.frqAll},v:'page',r:drawFrqHome},...F.map(f=>({h:'ap-frq-'+f.id,n:'Q'+f.q,t:f.t,v:'page',r:()=>drawFrq(f.id)}))]},
   {g:{zh:'工具',en:'Tools'},items:[{h:'ap-words',t:{zh:UI.zh.words,en:UI.en.words},v:'words',r:drawWords}]}]},
 {id:'ib',name:'IB DP',nav:()=>[
   {g:'IB DP Computer Science',items:[{h:'ib',t:{zh:'總覽與考試配分',en:'Overview and assessment'},v:'ib'},{h:'ib-syl',t:{zh:'課程大綱',en:'Syllabus'},v:'ib-syl'},{h:'ib-vs',t:{zh:'和 AP CSA 比較',en:'Compared with AP CSA'},v:'ib-vs'}]}]}];
-const ALIAS={'ap-unit-1':'ap-1-1','ap-unit-2':'ap-2-1','ap-unit-3':'ap-3-1','ap-unit-4':'ap-4-1','ap-frq':'ap-frq-1'};
+const ALIAS={'ap-unit-1':'ap-1-1','ap-unit-2':'ap-2-1','ap-unit-3':'ap-3-1','ap-unit-4':'ap-4-1','ap-frq-1':'ap-frq-card','ap-frq-2':'ap-frq-board'};
 for(let i=1;i<=4;i++)ALIAS[`ap-u${i}-quiz`]=`ap-${i}-quiz`;
 const lbl=p=>(p.n?p.n+' ':'')+T(p.t);
 const pnHTML=(a,b)=>(a?`<a href="#${a.h}"><span>❮ ${lbl(a)}</span></a>`:'')+(b?`<a class="nx" href="#${b.h}"><span>${lbl(b)} ❯</span></a>`:'');

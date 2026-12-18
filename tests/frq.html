@@ -1,0 +1,10 @@
+<!DOCTYPE html><meta charset=utf-8><body><pre id=o></pre>
+<script src="../java-interp.js"></script>
+<script src="../ap-frq.js"></script>
+<script>
+let r='';
+for(const f of AP_FRQ){const src=f.tpl.replace('/*ANSWER*/',f.ans);const R=JInterp.run(src,{limit:40000});
+ r+='=== '+f.id+' steps='+R.steps.length+(R.limit?' LIMIT':'')+'\n';
+ if(R.cerr){r+='CERR line '+R.cerr.line+': '+R.cerr.msg.zh+'\n';continue}
+ const L=R.steps[R.steps.length-1];r+=L.out+(L.err?'ERR '+L.note.zh+'\n':'')}
+document.getElementById('o').textContent=r;</script>

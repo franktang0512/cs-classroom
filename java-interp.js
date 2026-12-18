@@ -6,7 +6,7 @@
    說明一律寫成 {zh, en}，切換語言不用重跑。 */
 (function(){
 'use strict';
-const LIMIT=3000,DEPTH=150;
+const LIMIT0=3000,DEPTH=150;
 const Z=(zh,en)=>({zh,en:en??zh});
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const C=s=>`<code>${esc(s)}</code>`;
@@ -256,6 +256,7 @@ function parse(src){
 
 /* ---------- 執行 ---------- */
 function run(src,opts={}){
+  const LIMIT=opts.limit||LIMIT0;
   const LS=[0];for(let i=0;i<src.length;i++)if(src[i]==='\n')LS.push(i+1);
   const lineOf=pos=>{let lo=0,hi=LS.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(LS[m]<=pos)lo=m;else hi=m-1}return lo+1};
   const srcOf=x=>src.slice(x.s,x.e).replace(/\s+/g,' ');
