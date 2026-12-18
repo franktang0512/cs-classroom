@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>Interpreter tests</title></head>
+<body><pre id="r">running</pre>
+<script src="../java-interp.js"></script>
+<script src="interp-tests.js"></script>
+<script>
+const lines=[];let pass=0,fail=0;
+for(const[name,src,exp,opts]of window.JTESTS){
+  let res,got;
+  try{res=JInterp.run(src,opts)}catch(e){lines.push('CRASH '+name+': '+e.message);fail++;continue}
+  if(res.cerr)got={cerr:res.cerr.msg.zh,line:res.cerr.line};
+  const last=res.steps[res.steps.length-1];
+  const out=last?last.out:'';
+  let ok;
+  if(typeof exp==='string')ok=!res.cerr&&out===exp&&!(last&&last.err);
+  else if(exp.cerr)ok=!!res.cerr;
+  else if(exp.ex)ok=!res.cerr&&last&&last.err&&out.includes(exp.ex);
+  if(ok)pass++;else{fail++;lines.push('FAIL '+name+'\n  expected: '+JSON.stringify(exp)+'\n  got: '+JSON.stringify(res.cerr?got:out)+(last&&last.err?'\n  note: '+last.note.zh:''))}
+  if(ok&&exp.cerr)lines.push('  ok cerr '+name+' (line '+res.cerr.line+'): '+res.cerr.msg.zh);
+  if(ok&&typeof exp==='string')lines.push('  ok '+name+' — '+res.steps.length+' steps');
+}
+lines.unshift(`PASS ${pass} FAIL ${fail}`);
+document.getElementById('r').textContent=lines.join('\n');
+</script></body></html>

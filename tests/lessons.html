@@ -1,0 +1,12 @@
+<!DOCTYPE html><html><head><meta charset=utf-8></head><body><pre id="r"></pre>
+<script src="../ap-content.js"></script><script src="../ap-content-34.js"></script><script src="../ap-content-oop.js"></script><script src="../ap-content-viz.js"></script><script src="../java-interp.js"></script><script>
+const L=[];
+for(const u of AP_UNITS)for(const l of u.lessons){
+  if(l.run===false){L.push(l.n+' skip');continue}const src=l.run||l.full||(typeof l.code==='string'?l.code:l.code.zh);const kind=l.run?'run':l.full?'full':'snip';
+  let r;try{r=JInterp.run(src,{input:l.input,files:l.files})}catch(e){L.push(`${l.n} ${kind} CRASH ${e.message}`);continue}
+  const last=r.steps[r.steps.length-1];
+  if(r.cerr)L.push(`${l.n} ${kind} CERR line ${r.cerr.line}: ${r.cerr.msg.zh.replace(/<[^>]+>/g,'')}`);
+  else L.push(`${l.n} ${kind} ok ${r.steps.length} steps${last.err?' ERR '+last.note.zh.replace(/<[^>]+>/g,'').slice(0,90):''} | out: ${JSON.stringify(last.out.slice(0,80))}`);
+}
+document.getElementById('r').textContent=L.join('\n');
+</script></body></html>

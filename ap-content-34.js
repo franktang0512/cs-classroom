@@ -606,7 +606,7 @@ public class ReadScores {
         System.out.println("Count: " + scores.size());
         System.out.println("Average: " + (double) sum / scores.size());
     }
-}`},
+}`,files:{'scores.txt':'88 92 75\n64 99\n'}},
 {n:'4.7',h:{zh:'包裝類別',en:'Wrapper Classes'},
 p:{zh:'ArrayList 只能放物件，所以基本型別要用<b>包裝類別</b>：<code>int</code> → <code>Integer</code>、<code>double</code> → <code>Double</code>。Java 會自動轉換：基本型別轉成物件叫 <b>autoboxing</b>，反過來叫 <b>unboxing</b>。<code>Integer.parseInt("42")</code> 可以把字串轉成 int。',
 en:'An ArrayList can only hold objects, so primitives go in as <b>wrapper classes</b>: <code>int</code> → <code>Integer</code>, <code>double</code> → <code>Double</code>. Java converts automatically: primitive to object is <b>autoboxing</b>, and the reverse is <b>unboxing</b>. <code>Integer.parseInt("42")</code> turns a string into an int.'},

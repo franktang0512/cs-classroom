@@ -115,7 +115,7 @@ public class ReadInput {
         System.out.println("Hi " + name + ", next year you will be " + nextYear);
         sc.close();
     }
-}`},
+}`,input:'Mei\n16\n'},
 {n:'1.5',h:{zh:'轉型與數值範圍',en:'Casting and Range of Variables'},
 p:{zh:'<code>(int)</code> 把 double 轉成 int，<b>直接截掉</b>小數；<code>(double)</code> 把 int 轉成 double。int 轉 double 會自動發生（widening）。<code>int</code> 有範圍：<code>Integer.MAX_VALUE</code> 是 2147483647，超過會<b>溢位</b>（overflow）繞回負數。double 也有<b>捨入誤差</b>，例如 0.1 + 0.2 不完全等於 0.3。',
 en:'<code>(int)</code> converts a double to an int by <b>truncating</b>; <code>(double)</code> converts an int to a double. int-to-double happens automatically (widening). An <code>int</code> has a limited range: <code>Integer.MAX_VALUE</code> is 2147483647, and going past it <b>overflows</b> to a negative number. doubles have <b>round-off error</b>: 0.1 + 0.2 is not exactly 0.3.'},

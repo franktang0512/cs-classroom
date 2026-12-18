@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>國際課程 CS 教室</title>
-<meta name="claude:search" content="A bilingual (Traditional Chinese and English) interactive computer science classroom for international curricula, with a header switcher between AP Computer Science A and IB DP Computer Science and a language toggle. A collapsible left sidebar lists all 53 AP CSA topics, one lesson per page, W3Schools-style, with previous and next buttons; each lesson shows a short code excerpt and opens the full Java program in a draggable, resizable floating window. Also a code tracer showing variables and objects in memory, multiple-choice quizzes with explanations, free-response practice with a rubric, and a glossary. Pink newspaper-style page with teal and claret accents.">
+<meta name="claude:search" content="A bilingual (Traditional Chinese and English) interactive computer science classroom for international curricula, with a header switcher between AP Computer Science A and IB DP Computer Science and a language toggle. A collapsible left sidebar lists all 53 AP CSA topics, one lesson per page, W3Schools-style, with previous and next buttons; each lesson shows a short code excerpt and opens the full Java program in a draggable, resizable floating window. Every lesson has a step-through visualizer driven by a small Java interpreter written in JavaScript: it runs the lesson program one line at a time and shows the stack frames, heap objects with reference arrows, class blueprint cards in UML style, output and a bilingual explanation of each step, and students can edit the code and run it again. Also a code tracer showing variables and objects in memory, multiple-choice quizzes with explanations, free-response practice with a rubric, and a glossary. Pink newspaper-style page with teal and claret accents.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&family=Noto+Sans+TC:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -142,6 +142,86 @@ th{font-size:14px;color:var(--mute)}
 td:first-child{font-family:"JetBrains Mono",monospace;font-weight:600}
 input[type=search]{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border-radius:8px;border:2px solid var(--ink);background:var(--card);color:var(--ink);width:min(100%,360px)}
 .foot{font-size:14px;color:var(--mute)}
+/* 逐步執行 step-through visualizer */
+.jvs{margin-top:28px;padding-top:20px;border-top:2px solid var(--line)}
+.jvs h2{font-size:clamp(22px,2.6vw,30px)}
+.jv-q{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:0 10px 10px 0;padding:10px 14px;margin:12px 0;max-width:80ch}
+.jv-q b{color:var(--teal);margin-right:6px}
+.jv{container-type:inline-size;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:14px 0 18px}
+.jv-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}
+.jv-bar button{min-height:40px;padding:6px 12px;font-size:15px}
+.jv-rng{flex:1 1 120px;min-width:100px;accent-color:var(--teal);height:40px}
+.jv-pos{color:var(--mute);font-size:14px;white-space:nowrap}
+.jv-edbtn{margin-left:auto}
+@container (max-width:620px){.jv-bar button span{display:none}.jv-pos{flex-basis:100%;order:9}}
+.jv-body{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+@container (min-width:900px){.jv-body{grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr)}.jv-codebox{position:sticky;top:calc(var(--hh,60px) + 8px);align-self:start}}
+.jv-code,.jv-ta{background:var(--code);color:var(--codeink);border-radius:8px;font:13px/1.6 "JetBrains Mono",ui-monospace,monospace;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0;max-height:min(70vh,620px);overflow:auto;padding:8px 0;margin:0}
+.jv-code[hidden],.jv-ta[hidden]{display:none}
+.jv-ta{width:100%;min-height:360px;padding:10px 12px;border:2px solid var(--teal);resize:vertical;white-space:pre;tab-size:4}
+.jv-l{display:flex;white-space:pre;border-left:4px solid transparent;padding-right:12px}
+.jv-l i{flex:none;width:3.2em;text-align:right;padding-right:10px;color:#7d6c66;font-style:normal;user-select:none}
+.jv-l.on{background:#4a2f29;border-left-color:#ffd28a}
+.jv-l.on i{color:#ffd28a}
+.jv-l.bad{background:#5a1f2c;border-left-color:#ff7aa2}
+.jv-side{container-type:inline-size;display:grid;gap:10px;align-content:start;min-width:0}
+.jv-note{padding:10px 14px;border-left:4px solid var(--claret);background:var(--bg);border-radius:0 8px 8px 0;font-size:15.5px;line-height:1.6;min-height:3.4em}
+.jv-note.bad{border-left-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--bg))}
+.jv-note code{font-size:13.5px}
+.jv-tip{display:block;margin-top:6px;padding:6px 10px;border-radius:6px;background:color-mix(in srgb,#ffd28a 30%,var(--card));color:var(--ink)}
+.jv-tip::before{content:"💡 "}
+.jv-mem{position:relative;display:grid;gap:10px}
+.jv-svg{position:absolute;left:0;top:0;pointer-events:none;overflow:visible;z-index:0}
+.jv-svg path{fill:none;stroke-width:2;opacity:.85}
+.jv-mem>div{position:relative;z-index:1}
+.jv h5{margin:0 0 6px;font-size:13px;color:var(--mute);font-weight:600;letter-spacing:.02em}
+.jv-sh{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+@container (min-width:520px){.jv-sh{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:44px}.jv-heap{padding-right:30px}}
+.jv-stack,.jv-heap{display:grid;gap:8px;align-content:start}
+.jv-fr{border:2px solid var(--line);border-radius:8px;padding:4px 10px 6px;background:var(--card);opacity:.8}
+.jv-fr.cur{border-color:var(--ink);opacity:1}
+.jv-fh{display:flex;justify-content:space-between;gap:8px;align-items:baseline;border-bottom:1px dashed var(--line);margin-bottom:2px;padding-bottom:2px}
+.jv-fh b{font:600 13px "JetBrains Mono",monospace;overflow-wrap:anywhere}
+.jv-fh small,.jv-n small{color:var(--mute);font-size:11.5px}
+.jv-var{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:2px 4px;margin:0 -4px;border-radius:4px;font:13.5px "JetBrains Mono",monospace;font-variant-ligatures:none}
+.jv-n{display:flex;gap:6px;align-items:baseline;overflow-wrap:anywhere}
+.jv-var.chg,.jv-c.chg,.jv-kp .chg{background:color-mix(in srgb,#ffd28a 55%,transparent)}
+.jv-p{overflow-wrap:anywhere;text-align:right}
+.jv-u,.jv-null{color:var(--mute)}
+.jv-ref{display:inline-flex;align-items:center;gap:5px;font-weight:600;color:var(--c);white-space:nowrap}
+.jv-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+.jv-e{color:var(--mute);font-size:13px}
+.jv-o{border:2px solid var(--c);border-radius:8px;background:var(--card);overflow:hidden}
+.jv-o.gc{opacity:.45;border-style:dashed}
+.jv-oh{display:flex;justify-content:space-between;gap:8px;background:var(--c);color:#fff;padding:2px 10px;font:600 13px "JetBrains Mono",monospace}
+.jv-oh span{font-weight:400;opacity:.9}
+.jv-o>.jv-var{margin:0 6px;padding:2px 4px}
+.jv-gcn{font-size:12px;color:var(--mute);padding:2px 8px 4px}
+.jv-cells{display:flex;flex-wrap:wrap;gap:3px;padding:6px 8px}
+.jv-c{display:flex;flex-direction:column;align-items:center;min-width:34px;padding:2px 4px;border:1px solid var(--line);border-radius:4px;font:13px "JetBrains Mono",monospace}
+.jv-c i{font-style:normal;font-size:10.5px;color:var(--mute)}
+.jv-grid{padding:6px 8px;display:grid;gap:3px;overflow-x:auto}
+.jv-row{display:flex;gap:3px;align-items:stretch}
+.jv-row em{width:1.6em;font-style:normal;font-size:11px;color:var(--mute);align-self:center}
+.jv-ks{display:flex;flex-wrap:wrap;gap:8px}
+.jv-k{border:2px dashed var(--c);border-radius:8px;background:var(--card);font:12.5px/1.5 "JetBrains Mono",monospace;min-width:150px;flex:1 1 170px;max-width:340px}
+.jv-kh{text-align:center;padding:3px 8px;border-bottom:1px dashed var(--c);color:var(--c)}
+.jv-kh b{display:block;font-size:14px}
+.jv-kh small{display:block;color:var(--mute);font-size:11px}
+.jv-kp{padding:3px 8px;border-bottom:1px dashed var(--line)}
+.jv-kp>div{overflow-wrap:anywhere;border-radius:3px}
+.jv-kp .us{text-decoration:underline}
+.it{font-style:italic}
+.jv-ki{padding:3px 8px;color:var(--mute);font-size:11.5px}
+.jv-io{display:grid;gap:10px}
+.jv-out,.jv-inv{background:var(--code);color:#9be2c4;font:13.5px/1.5 "JetBrains Mono",monospace;border-radius:8px;padding:8px 12px;margin:0;min-height:40px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:220px;overflow:auto}
+.jv-out.none{color:#7d6c66}
+.jv-inv{color:#ffd28a}
+.jv-inv .used{color:#7d6c66;text-decoration:line-through}
+.jv-in{width:100%;font:13.5px/1.5 "JetBrains Mono",monospace;min-height:70px;border-radius:8px;border:2px solid var(--teal);padding:8px;background:var(--card);color:var(--ink)}
+.jv-inbox button{margin-top:6px;min-height:36px;padding:4px 12px;font-size:14px}
+.jv.editing .jv-body{grid-template-columns:minmax(0,1fr)}
+@container (max-width:899px){.jv-code{max-height:45vh}}
 .view{display:none}.view.on{display:block}
 pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:5.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:5em;margin-inline-start:-5.5em;white-space:normal;color:var(--mute);font-family:"Libre Franklin","Noto Sans TC",sans-serif;font-weight:400}.stack td:empty{display:none}}
@@ -273,7 +353,7 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
   </div></div>
 </section>
 
-<section class="view" id="v-page"><div class="band"><div class="wrap" id="page" style="max-width:1000px"></div></div></section>
+<section class="view" id="v-page"><div class="band"><div class="wrap" id="page" style="max-width:1240px"></div></div></section>
 
 <section class="view" id="v-words"><div class="band"><div class="wrap">
   <h1><span data-lang="zh">中英術語對照</span><span data-lang="en">Glossary</span></h1>
@@ -296,6 +376,9 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
 <script src="ap-content.js"></script>
 <script src="ap-content-34.js"></script>
 <script src="ap-content-oop.js"></script>
+<script src="ap-content-viz.js"></script>
+<script src="java-interp.js"></script>
+<script src="java-viz.js"></script>
 <script>
 {
 let lang=document.documentElement.lang==='en'?'en':'zh';
@@ -308,8 +391,8 @@ const $=id=>document.getElementById(id);
 
 /* ---------- 介面文字 UI strings ---------- */
 const UI={
-zh:{obj:'物件',noVar:'還沒有變數',noObj:'還沒有物件',step:(i,n)=>`第 ${i} / ${n} 步`,weight:'考試佔比 約',corr:(o,n,w)=>`答對 ${o} / ${n} 題${w?`，答錯 ${w} 題`:''}`,quiz:'陷阱與練習題',trap:'常見陷阱（特別是學過 C++ 或 Python 的人）',quizIntro:'選了就會顯示詳解。答錯的題目請先回去讀左邊的講解，再按最下面的按鈕重做。',redo:'重做本單元',unitScore:'本單元答對題數',qn:i=>`第 ${i} 題`,right:'答對了',wrong:a=>`答錯了，正確答案是 ${a}`,frqLead:'先自己在框框裡寫，寫完再打開評分表逐項勾選。考試時是用電腦打字，但沒有編譯器幫你抓錯，所以要練到不靠編譯器也寫得對。',yours:'你的答案',ph:'在這裡寫 Java 程式碼，會自動存在這台電腦上',rub:'評分表（寫完再打開） · 目前',pts:'分',sol:'參考答案',frqG:'FRQ 練習',start:'開始',tools:'工具',home:'總覽與程式追蹤器',words:'中英術語對照',wsearch:'搜尋中文或英文',wth:'說明',reset:'清除所有作答紀錄',resetQ:'確定要清除嗎？再按一次',title:'國際課程 CS 教室',fullBtn:'看完整程式',fullHint:'上面是精簡版；完整程式可以直接編譯執行，視窗可以拖動和縮放。',fullTitle:'完整程式'},
-en:{obj:'object',noVar:'No variables yet',noObj:'No objects yet',step:(i,n)=>`Step ${i} of ${n}`,weight:'About',corr:(o,n,w)=>`${o} / ${n} correct${w?`, ${w} wrong`:''}`,quiz:'Pitfalls and practice',trap:'Common pitfalls (especially if you learned C++ or Python first)',quizIntro:'Pick an answer to see the explanation. If you get one wrong, reread the lessons in the sidebar, then use the button at the bottom to try again.',redo:'Redo this unit',unitScore:'Correct in this unit',qn:i=>`Question ${i}`,right:'Correct',wrong:a=>`Not quite. The answer is ${a}`,frqLead:'Write your answer in the box first, then open the rubric and check each point. The exam is typed, but there is no compiler to catch mistakes, so practise writing code that is right without one.',yours:'Your answer',ph:'Write your Java code here. It is saved on this computer automatically.',rub:'Scoring rubric (open after writing) · now',pts:'pts',sol:'Sample solution',frqG:'FRQ practice',start:'Start',tools:'Tools',home:'Overview and code tracer',words:'Glossary',wsearch:'Search in English or Chinese',wth:'Meaning',reset:'Clear all saved answers',resetQ:'Clear everything? Press again',title:'International CS Classroom',fullBtn:'View full program',fullHint:'Above is a short excerpt. The full program compiles and runs as is; you can drag and resize its window.',fullTitle:'Full program'}};
+zh:{obj:'物件',noVar:'還沒有變數',noObj:'還沒有物件',step:(i,n)=>`第 ${i} / ${n} 步`,weight:'考試佔比 約',corr:(o,n,w)=>`答對 ${o} / ${n} 題${w?`，答錯 ${w} 題`:''}`,quiz:'陷阱與練習題',trap:'常見陷阱（特別是學過 C++ 或 Python 的人）',quizIntro:'選了就會顯示詳解。答錯的題目請先回去讀左邊的講解，再按最下面的按鈕重做。',redo:'重做本單元',unitScore:'本單元答對題數',qn:i=>`第 ${i} 題`,right:'答對了',wrong:a=>`答錯了，正確答案是 ${a}`,frqLead:'先自己在框框裡寫，寫完再打開評分表逐項勾選。考試時是用電腦打字，但沒有編譯器幫你抓錯，所以要練到不靠編譯器也寫得對。',yours:'你的答案',ph:'在這裡寫 Java 程式碼，會自動存在這台電腦上',rub:'評分表（寫完再打開） · 目前',pts:'分',sol:'參考答案',frqG:'FRQ 練習',start:'開始',tools:'工具',home:'總覽與程式追蹤器',words:'中英術語對照',wsearch:'搜尋中文或英文',wth:'說明',reset:'清除所有作答紀錄',resetQ:'確定要清除嗎？再按一次',title:'國際課程 CS 教室',fullBtn:'看完整程式',fullHint:'上面是精簡版；完整程式可以直接編譯執行，視窗可以拖動和縮放。',fullTitle:'完整程式',vizH:'逐步執行：看程式怎麼跑',vizLead:'按「下一步」一次執行一行。左邊亮起來的是剛執行完的那一行；右邊是電腦的記憶體：Stack 放正在執行的方法和它的變數，Heap 放用 new 建出來的物件，箭頭就是「參考」。黃色標記是這一步改變的地方。也可以按「改改看」修改程式再執行。',predict:'先猜猜看',ask:'改改看'},
+en:{obj:'object',noVar:'No variables yet',noObj:'No objects yet',step:(i,n)=>`Step ${i} of ${n}`,weight:'About',corr:(o,n,w)=>`${o} / ${n} correct${w?`, ${w} wrong`:''}`,quiz:'Pitfalls and practice',trap:'Common pitfalls (especially if you learned C++ or Python first)',quizIntro:'Pick an answer to see the explanation. If you get one wrong, reread the lessons in the sidebar, then use the button at the bottom to try again.',redo:'Redo this unit',unitScore:'Correct in this unit',qn:i=>`Question ${i}`,right:'Correct',wrong:a=>`Not quite. The answer is ${a}`,frqLead:'Write your answer in the box first, then open the rubric and check each point. The exam is typed, but there is no compiler to catch mistakes, so practise writing code that is right without one.',yours:'Your answer',ph:'Write your Java code here. It is saved on this computer automatically.',rub:'Scoring rubric (open after writing) · now',pts:'pts',sol:'Sample solution',frqG:'FRQ practice',start:'Start',tools:'Tools',home:'Overview and code tracer',words:'Glossary',wsearch:'Search in English or Chinese',wth:'Meaning',reset:'Clear all saved answers',resetQ:'Clear everything? Press again',title:'International CS Classroom',fullBtn:'View full program',fullHint:'Above is a short excerpt. The full program compiles and runs as is; you can drag and resize its window.',fullTitle:'Full program',vizH:'Step through: watch the program run',vizLead:'Press Next to run one line at a time. On the left, the highlighted line is the one that just ran. On the right is the computer’s memory: the Stack holds the running methods and their variables, the Heap holds the objects created with new, and the arrows are references. Yellow marks what changed in this step. You can also press Edit to change the program and run it again.',predict:'Predict first',ask:'Try changing it'}};
 const t=k=>UI[lang][k];
 const CE={zh:'編譯錯誤',en:'Compile-time error'};
 
@@ -472,8 +555,12 @@ function drawHome(){
 /* ---------- 課程頁與練習題 lessons & quizzes ---------- */
 function drawLesson(ui,j){
   const u=U[ui],l=u.lessons[j];
-  $('page').innerHTML=`<span class="foot">${u.extra?T(u.tag):`Unit ${ui+1} · ${u.t}${lang==='zh'?`（${u.zh}）`:''}${j===0?` · ${t('weight')} ${u.w}`:''}`}</span><h1>${l.n} ${T(l.h)}</h1>${u.extra&&j===0?`<p class="lead">${T(u.intro)}</p>`:''}<p>${T(l.p)}</p><pre>${hl(T(l.code))}</pre>${l.full?`<div class="full"><button class="pri" data-full="${ui}-${j}">${t('fullBtn')}</button><span>${t('fullHint')}</span></div>`:''}`;
+  $('page').innerHTML=`<span class="foot">${u.extra?T(u.tag):`Unit ${ui+1} · ${u.t}${lang==='zh'?`（${u.zh}）`:''}${j===0?` · ${t('weight')} ${u.w}`:''}`}</span><h1>${l.n} ${T(l.h)}</h1>${u.extra&&j===0?`<p class="lead">${T(u.intro)}</p>`:''}<p>${T(l.p)}</p><pre>${hl(T(l.code))}</pre>${l.full?`<div class="full"><button class="pri" data-full="${ui}-${j}">${t('fullBtn')}</button><span>${t('fullHint')}</span></div>`:''}${runSrc(l)?`<section class="jvs"><h2>${t('vizH')}</h2><p>${t('vizLead')}</p>${l.pr?`<div class="jv-q"><b>${t('predict')}</b>${T(l.pr)}</div>`:''}<div id="jvHost"></div>${l.ask?`<div class="jv-q"><b>${t('ask')}</b>${T(l.ask)}</div>`:''}</section>`:''}`;
+  const src=runSrc(l);
+  if(src)JV.mount($('jvHost'),{src,key:hashOf(l)+(l.run||l.full?'':'-'+lang),lang:()=>lang,hl,input:l.input,files:l.files,start:+(/~(\d+)$/.exec(location.hash)||[])[1]||0});
 }
+/* 這一課可以逐步執行的程式：run（專門寫給追蹤器的）> full（完整程式）> code（片段，自動包進 main） */
+function runSrc(l){if(l.run===false)return null;const src=l.run||l.full||T(l.code);return src&&!JV.run(src,l.input,l.files).cerr?src:null}
 /* ---------- 完整程式浮動視窗 floating code window ---------- */
 let winSrc=null,winPlaced=false;
 function drawWin(){if(!winSrc)return;$('winT').textContent=winSrc.n+' '+T(winSrc.h)+' · '+t('fullTitle');$('winCode').innerHTML=hl(winSrc.full)}
@@ -635,7 +722,7 @@ const lbl=p=>(p.n?p.n+' ':'')+T(p.t);
 const pnHTML=(a,b)=>(a?`<a href="#${a.h}"><span>❮ ${lbl(a)}</span></a>`:'')+(b?`<a class="nx" href="#${b.h}"><span>${lbl(b)} ❯</span></a>`:'');
 const closeMenu=()=>{document.body.classList.remove('menu');$('menuBtn').setAttribute('aria-expanded','false')};
 function render(top){
-  let h=location.hash.slice(1)||'ap';h=ALIAS[h]||h;
+  let h=location.hash.slice(1).replace(/~\d+$/,'')||'ap';h=ALIAS[h]||h;
   const C=CUR.find(c=>h===c.id||h.startsWith(c.id+'-'))||CUR[0];
   $('cur').innerHTML=CUR.map(c=>`<a href="#${c.id}"${c===C?' aria-current="page"':''}>${c.name}</a>`).join('');
   navG=C.nav();
