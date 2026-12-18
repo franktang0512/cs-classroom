@@ -45,6 +45,9 @@ function mount(el,o){
     <div class="jv-io"><div class="jv-inbox" hidden><h5></h5><pre class="jv-inv"></pre><textarea class="jv-in" spellcheck="false" rows="3" hidden></textarea><button class="jv-rerun"></button></div><div class="jv-outbox"><h5></h5><pre class="jv-out"></pre></div></div></div></div>`;
   const $=s=>el.querySelector(s);
   const res=()=>runCached(st.src,st.input,o.files);
+  // 額外說明：o.tips 以「行號」或「行號#第幾次停在這行」為鍵；改過程式就不顯示
+  const tipFor=(R,k,z)=>{if(!o.tips||st.src!==o.src)return'';const ln=R.steps[k].line;let n=0;for(let j=0;j<=k;j++)if(R.steps[j].line===ln)n++;
+    const x=o.tips[ln+'#'+n]||o.tips[ln];return x?`<div class="jv-tipx">${x[z]||x.zh}</div>`:''};
   const stop=()=>{if(timer){clearInterval(timer);timer=null}};
   const go=k=>{const R=res();const n=R.steps.length;st.k=Math.max(0,Math.min(n-1,k));render()};
 
@@ -84,7 +87,7 @@ function mount(el,o){
     cd.innerHTML=code(S.line);
     scrollTo(S.line);
     $('.jv-note').className='jv-note'+(S.err?' bad':'');
-    $('.jv-note').innerHTML=S.note[z];
+    $('.jv-note').innerHTML=S.note[z]+tipFor(R,st.k,z);
     // 顏色：同一個類別的物件和設計圖同色
     const cc=new Map();R.classes.forEach((c,i)=>cc.set(c.name,PAL[i%PAL.length]));
     const byId=new Map(S.heap.map(h=>[h.id,h]));

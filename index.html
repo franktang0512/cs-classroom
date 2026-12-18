@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>國際課程 CS 教室</title>
-<meta name="claude:search" content="A bilingual (Traditional Chinese and English) interactive computer science classroom for international curricula, with a header switcher between AP Computer Science A and IB DP Computer Science and a language toggle. A collapsible left sidebar lists all 53 AP CSA topics, one lesson per page, W3Schools-style, with previous and next buttons; each lesson shows a short code excerpt and opens the full Java program in a draggable, resizable floating window. Every lesson has a step-through visualizer driven by a small Java interpreter written in JavaScript: it runs the lesson program one line at a time and shows the stack frames, heap objects with reference arrows, class blueprint cards in UML style, output and a bilingual explanation of each step, and students can edit the code and run it again. Also a code tracer showing variables and objects in memory, multiple-choice quizzes with explanations, free-response practice with a rubric, and a glossary. Pink newspaper-style page with teal and claret accents.">
+<meta name="claude:search" content="A bilingual (Traditional Chinese and English) interactive computer science classroom for international curricula, with a header switcher between AP Computer Science A and IB DP Computer Science and a language toggle. A collapsible left sidebar lists all 53 AP CSA topics, one lesson per page, W3Schools-style, with previous and next buttons; each lesson shows a short code excerpt and opens the full Java program in a draggable, resizable floating window. Every lesson has a step-through visualizer driven by a small Java interpreter written in JavaScript: it runs the lesson program one line at a time and shows the stack frames, heap objects with reference arrows, class blueprint cards in UML style, output and a bilingual explanation of each step, and students can edit the code and run it again. The home page tracer uses the same engine with three examples (aliasing, pass by value, polymorphism) and extra teaching notes on key steps. Also multiple-choice quizzes with explanations, free-response practice with a rubric, and a glossary. Pink newspaper-style page with teal and claret accents.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&family=Noto+Sans+TC:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -83,9 +83,8 @@ button:disabled{opacity:.4;cursor:default}
 .fmt{display:grid;gap:6px;margin:16px 0 0;max-width:560px}
 .bar{display:flex;height:40px;border-radius:6px;overflow:hidden;font-weight:600;font-size:14px}
 .bar div{display:flex;align-items:center;padding:0 12px;color:#fff;white-space:nowrap}
-.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:clamp(20px,4vw,48px);align-items:start}
-@media(max-width:1500px){.hero{grid-template-columns:minmax(0,1fr)}}
-.tracer{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(20px,3vw,32px);align-items:start}
+.tracer{min-width:0}
 .tr-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px}
 select{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border-radius:8px;border:2px solid var(--ink);background:var(--card);color:var(--ink)}
 .tr-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px}
@@ -168,6 +167,7 @@ input[type=search]{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;
 .jv-note{padding:10px 14px;border-left:4px solid var(--claret);background:var(--bg);border-radius:0 8px 8px 0;font-size:15.5px;line-height:1.6;min-height:3.4em}
 .jv-note.bad{border-left-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--bg))}
 .jv-note code{font-size:13.5px}
+.jv-tipx{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
 .jv-tip{display:block;margin-top:6px;padding:6px 10px;border-radius:6px;background:color-mix(in srgb,#ffd28a 30%,var(--card));color:var(--ink)}
 .jv-tip::before{content:"💡 "}
 .jv-mem{position:relative;display:grid;gap:10px}
@@ -305,11 +305,11 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
     <div>
       <div data-lang="zh">
         <h1>看懂 Java 物件，AP CSA 就成功一半</h1>
-        <p class="lead">右邊可以一行一行執行程式，看變數和物件怎麼變。AP 選擇題有很大一部分在考「追蹤程式碼」，先把這個能力練起來。</p>
+        <p class="lead">下面的追蹤器可以一行一行執行程式，看變數和物件怎麼變。AP 選擇題有很大一部分在考「追蹤程式碼」，先把這個能力練起來。</p>
       </div>
       <div data-lang="en">
         <h1>Understand Java objects and you are halfway through AP CSA</h1>
-        <p class="lead">Step through the code on the right line by line and watch variables and objects change. A large share of the multiple-choice section is code tracing, so build that skill first.</p>
+        <p class="lead">Use the tracer below to step through code line by line and watch variables and objects change. A large share of the multiple-choice section is code tracing, so build that skill first.</p>
       </div>
       <div class="fmt">
         <b><span data-lang="zh">考試架構（2025–26 起新版，Bluebook 電腦考）</span><span data-lang="en">Exam format (revised from 2025–26, taken digitally in Bluebook)</span></b>
@@ -320,16 +320,7 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
     <div class="tracer">
       <div class="tr-top"><b><span data-lang="zh">程式追蹤器</span><span data-lang="en">Code tracer</span></b>
         <select id="trSel" aria-label="範例 / Example"></select></div>
-      <div class="tr-grid">
-        <pre class="src" id="trSrc"></pre>
-        <div class="mem">
-          <div><h4><span data-lang="zh">Stack（變數）</span><span data-lang="en">Stack (variables)</span></h4><div id="trStack"></div></div>
-          <div><h4><span data-lang="zh">Heap（物件）</span><span data-lang="en">Heap (objects)</span></h4><div id="trHeap" style="display:grid;gap:6px"></div></div>
-          <div><h4><span data-lang="zh">輸出</span><span data-lang="en">Output</span></h4><div class="out" id="trOut"></div></div>
-        </div>
-      </div>
-      <div class="note" id="trNote"></div>
-      <div class="ctl"><button id="trPrev"><span data-lang="zh">上一步</span><span data-lang="en">Back</span></button><button class="pri" id="trNext"><span data-lang="zh">下一步</span><span data-lang="en">Next</span></button><button id="trReset"><span data-lang="zh">重來</span><span data-lang="en">Restart</span></button><span id="trPos"></span></div>
+      <div id="trHost"></div>
     </div>
   </div></div>
   <div class="band" style="padding-top:0"><div class="wrap">
@@ -379,6 +370,7 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
 <script src="ap-content-viz.js"></script>
 <script src="java-interp.js"></script>
 <script src="java-viz.js"></script>
+<script src="home-tracer.js"></script>
 <script>
 {
 let lang=document.documentElement.lang==='en'?'en':'zh';
@@ -396,132 +388,15 @@ en:{obj:'object',noVar:'No variables yet',noObj:'No objects yet',step:(i,n)=>`St
 const t=k=>UI[lang][k];
 const CE={zh:'編譯錯誤',en:'Compile-time error'};
 
-/* ---------- 程式追蹤器 tracer ---------- */
-const ACC=`public class Account {
-    private int balance;
-    public Account(int start) { balance = start; }
-    public void deposit(int amt) { balance += amt; }
-    public int getBalance() { return balance; }
-}
-
-`;
-const TR=[
-{name:{zh:'參考與別名（aliasing）',en:'References and aliasing'},code:{zh:ACC+`// 在 main 方法裡
-`,en:ACC+`// inside main
-`},code2:`Account a = new Account(100);
-Account b = a;
-b.deposit(50);
-Account c = new Account(100);
-System.out.println(a.getBalance());
-System.out.println(a == c);`,steps:[
-{l:-1,v:[],h:[],o:[],t:{zh:'按「下一步」開始。上面是 <code>Account</code> 類別，從第 9 行的 main 開始執行。',en:'Press Next to start. Above is the <code>Account</code> class; execution starts in main at line 9.'}},
-{l:8,v:[['main','a',{r:1}]],h:[[1,'balance',100]],o:[],t:{zh:'<code>new</code> 在 heap 建出一個物件。變數 <code>a</code> 裡存的不是物件本身，是指向物件的「參考」（reference）。',en:'<code>new</code> creates an object on the heap. The variable <code>a</code> does not hold the object itself; it holds a <b>reference</b> to it.'}},
-{l:9,v:[['main','a',{r:1}],['main','b',{r:1}]],h:[[1,'balance',100]],o:[],t:{zh:'這行沒有 <code>new</code>，所以沒有新物件。<code>b</code> 拿到的是同一個參考，<code>a</code> 和 <code>b</code> 指向同一個物件，這就叫 <b>aliasing</b>。',en:'No <code>new</code> here, so no new object. <code>b</code> gets a copy of the same reference, so <code>a</code> and <code>b</code> point to the same object. This is called <b>aliasing</b>.'}},
-{l:10,v:[['main','a',{r:1}],['main','b',{r:1}]],h:[[1,'balance',150]],o:[],t:{zh:'透過 <code>b</code> 呼叫 <code>deposit</code>，改到的是物件 #1。因為 <code>a</code> 也指向 #1，從 <code>a</code> 看也是 150。',en:'Calling <code>deposit</code> through <code>b</code> changes object #1. Since <code>a</code> also points to #1, <code>a</code> sees 150 too.'}},
-{l:11,v:[['main','a',{r:1}],['main','b',{r:1}],['main','c',{r:2}]],h:[[1,'balance',150],[2,'balance',100]],o:[],t:{zh:'又一個 <code>new</code>，產生第二個物件 #2，<code>c</code> 指向它。',en:'Another <code>new</code> creates a second object, #2, and <code>c</code> points to it.'}},
-{l:12,v:[['main','a',{r:1}],['main','b',{r:1}],['main','c',{r:2}]],h:[[1,'balance',150],[2,'balance',100]],o:['150'],t:{zh:'印出 150，不是 100。這是選擇題最愛考的陷阱。',en:'Prints 150, not 100. This is a favourite multiple-choice trap.'}},
-{l:13,v:[['main','a',{r:1}],['main','b',{r:1}],['main','c',{r:2}]],h:[[1,'balance',150],[2,'balance',100]],o:['150','false'],t:{zh:'<code>==</code> 比的是「是不是同一個物件」，不是內容。<code>a</code> 指向 #1、<code>c</code> 指向 #2，所以是 <b>false</b>。換成 <code>a == b</code> 就會是 true。',en:'On objects, <code>==</code> checks whether two references point to the same object, not whether the contents match. <code>a</code> points to #1 and <code>c</code> to #2, so the result is <b>false</b>. <code>a == b</code> would be true.'}}]},
-{name:{zh:'傳值呼叫（pass by value）',en:'Pass by value'},code:{zh:`public static void bump(int n, Account acc) {
-    n = n + 10;
-    acc.deposit(10);
-}
-
-// 在 main 方法裡
-`,en:`public static void bump(int n, Account acc) {
-    n = n + 10;
-    acc.deposit(10);
-}
-
-// inside main
-`},code2:`int x = 5;
-Account k = new Account(0);
-bump(x, k);
-System.out.println(x);
-System.out.println(k.getBalance());`,steps:[
-{l:-1,v:[],h:[],o:[],t:{zh:'Java 永遠是「傳值」。但物件變數的「值」是參考，這一點常常讓人搞混。按「下一步」看看。',en:'Java always passes by value. But the value of an object variable is a reference, which is where people get confused. Press Next.'}},
-{l:6,v:[['main','x',5]],h:[],o:[],t:{zh:'<code>int</code> 是基本型別（primitive），變數裡直接存數字 5。',en:'<code>int</code> is a primitive type, so the variable holds 5 directly.'}},
-{l:7,v:[['main','x',5],['main','k',{r:1}]],h:[[1,'balance',0]],o:[],t:{zh:'<code>k</code> 是參考，指向 heap 裡的物件 #1。',en:'<code>k</code> is a reference to object #1 on the heap.'}},
-{l:0,v:[['main','x',5],['main','k',{r:1}],['bump','n',5],['bump','acc',{r:1}]],h:[[1,'balance',0]],o:[],t:{zh:'呼叫 <code>bump</code> 時會開一個新的 frame。<code>n</code> 拿到 5 的<b>複本</b>，<code>acc</code> 拿到參考的<b>複本</b>，所以也指向 #1。',en:'Calling <code>bump</code> creates a new frame. <code>n</code> gets a <b>copy</b> of 5, and <code>acc</code> gets a <b>copy</b> of the reference, so it also points to #1.'}},
-{l:1,v:[['main','x',5],['main','k',{r:1}],['bump','n',15],['bump','acc',{r:1}]],h:[[1,'balance',0]],o:[],t:{zh:'<code>n</code> 變成 15，但這只是複本，main 裡的 <code>x</code> 還是 5。',en:'<code>n</code> becomes 15, but it is only a copy; <code>x</code> in main is still 5.'}},
-{l:2,v:[['main','x',5],['main','k',{r:1}],['bump','n',15],['bump','acc',{r:1}]],h:[[1,'balance',10]],o:[],t:{zh:'<code>acc</code> 和 <code>k</code> 指向同一個物件，所以透過 <code>acc</code> 改物件，main 也看得到。',en:'<code>acc</code> and <code>k</code> point to the same object, so the change made through <code>acc</code> is visible from main.'}},
-{l:3,v:[['main','x',5],['main','k',{r:1}]],h:[[1,'balance',10]],o:[],t:{zh:'方法結束，bump 的 frame 消失，<code>n</code> 和 <code>acc</code> 都不見了，物件 #1 還在。',en:'The method returns and the bump frame disappears, taking <code>n</code> and <code>acc</code> with it. Object #1 is still there.'}},
-{l:9,v:[['main','x',5],['main','k',{r:1}]],h:[[1,'balance',10]],o:['5'],t:{zh:'印出 5。方法裡改不到呼叫端的基本型別變數。',en:'Prints 5. A method cannot change the caller’s primitive variable.'}},
-{l:10,v:[['main','x',5],['main','k',{r:1}]],h:[[1,'balance',10]],o:['5','10'],t:{zh:'印出 10。方法可以改到傳進來的「物件內容」。',en:'Prints 10. A method can change the contents of an object passed to it.'}}]},
-/* 多型：變數 [frame, 名稱, 值, 宣告型別]；物件 [id, null, null, 實際類別] */
-{name:{zh:'多型：執行哪個版本？',en:'Polymorphism: which version runs?'},code:{zh:`class Animal {
-    public void speak() {
-        System.out.println("...");
-    }
-}
-class Dog extends Animal {
-    public void speak() {
-        System.out.println("Woof!");
-    }
-    public void fetch() { /* ... */ }
-}
-class Cat extends Animal {
-    public void speak() {
-        System.out.println("Meow!");
-    }
-}
-
-// 在 main 方法裡
-`,en:`class Animal {
-    public void speak() {
-        System.out.println("...");
-    }
-}
-class Dog extends Animal {
-    public void speak() {
-        System.out.println("Woof!");
-    }
-    public void fetch() { /* ... */ }
-}
-class Cat extends Animal {
-    public void speak() {
-        System.out.println("Meow!");
-    }
-}
-
-// inside main
-`},code2:`Animal a = new Dog();
-Animal b = new Cat();
-a.speak();
-b.speak();
-a = b;
-a.speak();
-// a.fetch();`,steps:(()=>{
-const A1=['main','a',{r:1},'Animal'],A2=['main','a',{r:2},'Animal'],B=['main','b',{r:2},'Animal'],D=[1,null,null,'Dog'],C=[2,null,null,'Cat'];
-return[
-{l:-1,v:[],h:[],o:[],t:{zh:'<code>Animal</code> 是父類別，<code>Dog</code> 和 <code>Cat</code> 都覆寫了 <code>speak()</code>。注意 main 裡的變數<b>宣告型別</b>都是 Animal。按「下一步」開始。',en:'<code>Animal</code> is the superclass, and <code>Dog</code> and <code>Cat</code> both override <code>speak()</code>. Note that every variable in main is <b>declared</b> as Animal. Press Next to start.'}},
-{l:18,v:[A1],h:[D],o:[],t:{zh:'左邊的宣告型別是 <b>Animal</b>，右邊建立的物件實際上是 <b>Dog</b>。父類別的變數可以指向子類別的物件，因為 Dog <i>is an</i> Animal。',en:'The declared type on the left is <b>Animal</b>; the object created on the right is actually a <b>Dog</b>. A superclass variable can refer to a subclass object, because a Dog <i>is an</i> Animal.'}},
-{l:19,v:[A1,B],h:[D,C],o:[],t:{zh:'<code>b</code> 也宣告成 Animal，但指向一個 <b>Cat</b> 物件。',en:'<code>b</code> is also declared as Animal, but it refers to a <b>Cat</b> object.'}},
-{l:20,v:[A1,B],h:[D,C],o:[],t:{zh:'<b>編譯時看左邊</b>：<code>a</code> 宣告成 Animal，而 Animal 有 <code>speak()</code>，所以這行可以編譯。但要執行哪一個版本，要等到<b>執行時</b>才看 <code>a</code> 實際指向什麼物件。',en:'<b>At compile time, check the left side</b>: <code>a</code> is declared as Animal, and Animal has <code>speak()</code>, so this line compiles. Which version runs is decided <b>at run time</b>, by the object <code>a</code> actually refers to.'}},
-{l:7,v:[A1,B],h:[D,C],o:['Woof!'],t:{zh:'<b>執行時看右邊</b>：<code>a</code> 指向的是 Dog 物件，所以跳到 <b>Dog 覆寫的 speak()</b>，印出 Woof!，不是 Animal 版本的 "..."。',en:'<b>At run time, check the actual object</b>: <code>a</code> refers to a Dog, so execution jumps to <b>Dog’s overriding speak()</b> and prints Woof!, not Animal’s "...".'}},
-{l:21,v:[A1,B],h:[D,C],o:['Woof!'],t:{zh:'同樣的呼叫寫法，換成 <code>b</code>。<code>b</code> 指向 Cat。',en:'The same call, now through <code>b</code>, which refers to a Cat.'}},
-{l:13,v:[A1,B],h:[D,C],o:['Woof!','Meow!'],t:{zh:'跳到 <b>Cat 的 speak()</b>，印出 Meow!。兩個變數的宣告型別一樣，結果卻不同，因為物件不同。',en:'Execution jumps to <b>Cat’s speak()</b> and prints Meow!. Both variables have the same declared type, yet the results differ, because the objects differ.'}},
-{l:22,v:[A2,B],h:[D,C],o:['Woof!','Meow!'],t:{zh:'<code>a = b</code> 只是複製參考：現在 <code>a</code> 和 <code>b</code> 都指向 Cat 物件 #2。Dog 物件 #1 已經沒有任何變數指向它，之後會被 Java 自動回收。',en:'<code>a = b</code> only copies the reference: now <code>a</code> and <code>b</code> both refer to Cat object #2. Dog object #1 has no variable referring to it any more, and Java will reclaim it automatically.'}},
-{l:23,v:[A2,B],h:[D,C],o:['Woof!','Meow!'],t:{zh:'又是 <code>a.speak()</code>，和第 21 行一模一樣的程式碼。這次會印出什麼？',en:'<code>a.speak()</code> again, exactly the same code as line 21. What will it print this time?'}},
-{l:13,v:[A2,B],h:[D,C],o:['Woof!','Meow!','Meow!'],t:{zh:'印出 <b>Meow!</b>。同一行程式碼，因為 <code>a</code> 現在指向 Cat，執行的版本就變了。這就是<b>多型</b>：一個呼叫，依實際物件執行不同的方法。',en:'It prints <b>Meow!</b>. Same line of code, but because <code>a</code> now refers to a Cat, a different version runs. That is <b>polymorphism</b>: one call, different methods depending on the actual object.'}},
-{l:24,v:[A2,B],h:[D,C],o:['Woof!','Meow!','Meow!'],t:{zh:'最後一行為什麼要註解掉？因為 <code>a.fetch()</code> <b>無法編譯</b>：編譯器只看宣告型別 Animal，而 Animal 沒有 <code>fetch()</code>，就算 a 曾經指向 Dog 也一樣。要寫 <code>((Dog) a).fetch()</code> 轉型，但現在 a 指向 Cat，轉型會在執行時丟出 <b>ClassCastException</b>。',en:'Why is the last line commented out? Because <code>a.fetch()</code> <b>does not compile</b>: the compiler only sees the declared type Animal, which has no <code>fetch()</code>, even when a once referred to a Dog. You would need the cast <code>((Dog) a).fetch()</code>, but a now refers to a Cat, so the cast would throw a <b>ClassCastException</b> at run time.'}}]})()}];
-let ti=0,si=0;
-const refChip=r=>`<span class="ref" style="background:${OC[r]}">→ ${t('obj')} #${r}</span>`;
+/* ---------- 程式追蹤器 tracer：範例在 home-tracer.js，用 java-viz.js 執行 ---------- */
+const TR=window.AP_HOME_TRACER;
+let ti=0;
 function drawTr(){
   $('trSel').innerHTML=TR.map((x,i)=>`<option value="${i}"${i===ti?' selected':''}>${T(x.name)}</option>`).join('');
-  const X=TR[ti],S=X.steps[si];
-  $('trSrc').innerHTML=hl(T(X.code)+X.code2).split('\n').map((l,i)=>`<span class="l${i===S.l?' on':''}">${l||' '}</span>`).join('');
-  const frames=[...new Set(S.v.map(v=>v[0]))];
-  $('trStack').innerHTML=frames.length?frames.map(f=>`<div class="frame"><b>${f}</b>${S.v.filter(v=>v[0]===f).map(v=>`<div class="var"><span>${v[1]}${v[3]?` <small style="opacity:.7">: ${v[3]}</small>`:''}</span>${typeof v[2]==='object'?refChip(v[2].r):`<span>${v[2]}</span>`}</div>`).join('')}</div>`).join(''):`<div class="empty">${t('noVar')}</div>`;
-  $('trHeap').innerHTML=S.h.length?S.h.map(o=>`<div class="obj" style="background:${OC[o[0]]}"><small>${t('obj')} #${o[0]}${o[1]==null?'':' · Account'}</small>${o[1]==null?o[3]:`${o[1]} = ${o[2]}`}</div>`).join(''):`<div class="empty">${t('noObj')}</div>`;
-  $('trOut').textContent=S.o.join('\n');
-  $('trNote').innerHTML=T(S.t);
-  $('trPos').textContent=t('step')(si,X.steps.length-1);
-  $('trPrev').disabled=si===0;$('trNext').disabled=si===X.steps.length-1;
+  const X=TR[ti];
+  JV.mount($('trHost'),{src:X.src,key:'home-'+ti,lang:()=>lang,hl,tips:X.tips});
 }
-$('trSel').addEventListener('change',e=>{ti=+e.target.value;si=0;drawTr()});
-$('trNext').addEventListener('click',()=>{si++;drawTr()});
-$('trPrev').addEventListener('click',()=>{si--;drawTr()});
-$('trReset').addEventListener('click',()=>{si=0;drawTr()});
+$('trSel').addEventListener('change',e=>{ti=+e.target.value;drawTr()});
 
 /* ---------- 單元內容在 ap-content.js 與 ap-content-34.js ---------- */
 const U=window.AP_UNITS;
